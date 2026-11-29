@@ -128,6 +128,12 @@
 - scripts/lab14_replicate.sh — LAB14 重复实验（run/report/show；每遍写 <run>/rep<N>/，复用 LAB12 评估与判分）
 - scripts/lab14_compare.py — LAB14 汇总比较（每格×每遍计数、逐种子矩阵、噪声判定、与 LAB13 基线对照）
 
+## 2026-11-29（LAB30 留两窗训练）
+
+- [runs/20261129-001-lab30-loo](../runs/20261129-001-lab30-loo/README.md) — 5 段（fight1 S3 0–20 s + dance1 0/20/60/100 s，丢掉 40–60 / 80–100）联合训练；训练 1 h 32 min 17 s、评估 90 次 55 min 28 s；ckpt sha 4a37cec3…f15c644fcd。主表 `lab30_loo.md|json`、同视界分析 `lab30_audit.md|json`；图 `outputs/figures/lab30_loo.png`。
+- 结论：留出窗完成度 **0.999 / 0.999**（10/10，Δ +0.884 / +0.690），但 MPKPE **20.8 / 21.1 cm** = 训练窗 2.5 倍；同视界 8.5 / 9.5 好于基线；终止判据 z-only → 完成度 ≠ 跟踪质量；机制（邻接 vs 片段数）未分离。见 REPORT §2.5.24、D46。
+- 工具：`scripts/lab30_loo.sh`（build/train/eval/report/show）、`scripts/lab30_report.py`（三策略 + 判据 + 精度警示）、`scripts/lab30_audit.py`（同视界精度）。
+
 ## 2026-11-29（LAB29 全段覆盖训练）
 
 - [runs/20261127-001-lab29-cover](../runs/20261127-001-lab29-cover/README.md) — 7 段（fight1 S3 0–20 s + dance1 六窗口，6999 帧）联合训练；训练 1 h 36 min 15 s、评估 90 次 56 min 12 s；ckpt sha 8958ecbb…ca0a53d。三策略 9 窗口表：`lab29_cover.md|json`；图 `outputs/figures/lab29_cover.png`。

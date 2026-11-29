@@ -216,6 +216,26 @@ def main() -> int:
     add("- in-sample 自检（四个训练窗）：" + "，".join("%s %s" % (w, "—" if st["lab30"][w] is None else "%.3f" % st["lab30"][w]["mean"]) for w in kept))
     if len(in_sample_ok) < len(kept):
         add("- ⚠ 有训练窗没回到 ≥0.95 → **先查训练有没有跑完/跑错 ckpt**，再解读留出窗口（否则 (B) 可能只是训练不足）。")
+    mp_hd = [mean_of(data["lab30"][w], "mpkpe") for w in dropped]
+    mp_hd = [x for x in mp_hd if x is not None]
+    mp_tr = [mean_of(data["lab30"][w], "mpkpe") for w in kept]
+    mp_tr = [x for x in mp_tr if x is not None]
+    if mp_hd and mp_tr:
+        msg = ("- 留出窗 MPKPE 均值 %.1f cm = 四个训练窗（%.1f cm）的 %.1f–%.1f 倍；"
+               "终止判据 anchor_pos / ee_body_pos 只约束 **z 方向 ±0.25 m**，水平漂移 20 cm 不触发终止 → "
+               "(A) 只说明「20 s 内不终止」，不说明「跟得准」；同视界精度见 %s。" % (
+                   sum(mp_hd) / len(mp_hd), sum(mp_tr) / len(mp_tr),
+                   min(mp_hd) / (sum(mp_tr) / len(mp_tr)), max(mp_hd) / (sum(mp_tr) / len(mp_tr)),
+                   wrap("lab30_audit.md")))
+        add(msg)
+    surv_line = []
+    for w in dropped:
+        row = []
+        for pol in ("lab30", "lab27", "m4"):
+            sv_ = sv[pol][w]
+            row.append("—" if sv_ is None else "%.0f" % sv_["mean"])
+        surv_line.append("%s LAB30/LAB27/M4 = %s" % (w, "/".join(row)))
+    add("- 存活帧：" + "，".join(surv_line) + " → 完成度差异主要来自「会不会提前终止」。")
     add("- fight1 三窗口：train 应仍 0.999；heldout / unseen 与 LAB29（0.094 / 0.065）比，用来判断「把 dance1 的两窗拿掉」有没有伤到别的动作。")
     add("")
     add("## 6. 怎么读这张表（顺序）")
