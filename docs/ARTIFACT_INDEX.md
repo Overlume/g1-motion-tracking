@@ -128,6 +128,12 @@
 - scripts/lab14_replicate.sh — LAB14 重复实验（run/report/show；每遍写 <run>/rep<N>/，复用 LAB12 评估与判分）
 - scripts/lab14_compare.py — LAB14 汇总比较（每格×每遍计数、逐种子矩阵、噪声判定、与 LAB13 基线对照）
 
+## 2026-11-29（LAB29 全段覆盖训练）
+
+- [runs/20261127-001-lab29-cover](../runs/20261127-001-lab29-cover/README.md) — 7 段（fight1 S3 0–20 s + dance1 六窗口，6999 帧）联合训练；训练 1 h 36 min 15 s、评估 90 次 56 min 12 s；ckpt sha 8958ecbb…ca0a53d。三策略 9 窗口表：`lab29_cover.md|json`；图 `outputs/figures/lab29_cover.png`。
+- 结论：dance1 六窗口 in-sample 全 0.999；train MPKPE 5.65 → **17.75 cm**、root 3.86 → **16.49 cm**；heldout 0.097 → 0.094（无迁移）、unseen 0.025 → 0.065（10/10 但更飘）。见 REPORT §2.5.23、D45。
+- 工具：`scripts/lab29_cover.sh`（build/train/eval/report/show）、`scripts/lab29_report.py`（三策略 + 精度表）。
+
 ## 2026-11-27（LAB28 窗口距离曲线）
 
 - run：`runs/20261126-001-lab28-window-curve/`（README、`lab28_curve.md|json`、`lab28_audit.md|json`、`eval.log`；eval/ 下 120 个 seed 目录不入库）

@@ -37,7 +37,8 @@ def load_cell(d):
         "surv": int(s.get("motion_frame_furthest", 0) or 0),
         "resets": int(s.get("reset_count", 0) or 0),
         "fall": bool(s.get("fall_detected", False)),
-        "mpkpe": float(s.get("mpkpe_cm", 0.0) or 0.0),
+        "mpkpe": float(s.get("mpkpe_mean_cm", 0.0) or 0.0),
+        "root": float(s.get("root_err_mean_cm", 0.0) or 0.0),
     }
 
 
@@ -148,9 +149,9 @@ def main() -> int:
     n_up = sum(1 for w in DANCE if (cell_delta[w]["mean"] or 0) >= 0.02)
     n_down = sum(1 for w in DANCE if (cell_delta[w]["mean"] or 0) <= -0.02)
     if n_up >= 5 and n_down == 0:
-        verdict = "(A) 覆盖有效：六个窗口几乎一起被拉起来 → 覆盖率是主因（哪段练过就哪段会）"
+        verdict = "(A) 覆盖=能记住：被覆盖的窗口全部满分（注意：这些窗口就是训练窗口，属 in-sample，只证明能记住，不证明能迁移）"
     elif n_up == 0:
-        verdict = "(B) 覆盖无效：训练窗口都没被拉起来 → 问题不在数据覆盖，得改方法"
+        verdict = "(B) 覆盖也记不住：连训练窗口都没拉起来 → 不是覆盖问题，是优化/容量问题"
     elif n_up <= 2:
         verdict = "(B') 局部提升：只有个别窗口变好 → 覆盖不是主因，仍要回到观测/参考/训练方式"
     else:
@@ -197,10 +198,33 @@ def main() -> int:
             row.append("—" if s is None else "%.0f（%.0f–%.0f）" % (s["mean"], s["min"], s["max"]))
         add("| %s | %s |" % (WIN_CN[w], " | ".join(row)))
     add("")
-    add("## 3. 判读")
+    add("## 3. 精度（完成度饱和时唯一能区分的指标）")
+    add("")
+    add("> 训练窗口上的完成度会饱和（LAB29 的 dance1 六窗口全是训练窗口，完成度 0.999）。这时只有 **MPKPE / root 误差** 能区分「跑完」和「跟准」。")
+    add("")
+    add("| 窗口 | M4 MPKPE / root（cm） | LAB27 | LAB29 |")
+    add("|---|---|---|---|")
+    for w in WINDOWS:
+        row = []
+        for p in POLICIES:
+            cs = list(data[p][w].values())
+            if not cs:
+                row.append("—")
+                continue
+            mp = sum(c["mpkpe"] for c in cs) / len(cs)
+            rt = sum(c["root"] for c in cs) / len(cs)
+            row.append("%.1f / %.1f" % (mp, rt))
+        add("| %s | %s |" % (WIN_CN[w], " | ".join(row)))
+    add("")
+
+    add("## 4. 判读")
     add("")
     add("- **判据（写预测时定死）**：dance1 六窗口里 LAB29 − LAB27 ≥ +0.02 的窗口数 ≥5 → (A)；≤2 → (B')；其余 → (C)。")
     add("- **实测**：≥+0.02 的窗口 %d 个，≤−0.02 的窗口 %d 个 → **%s**" % (n_up, n_down, verdict))
+    trained = sorted(set(WINDOWS) - {"heldout", "unseen"})
+    if all(cell_delta[w]["n"] > 0 for w in DANCE):
+        add("- ⚠ 本 lab 评估的 dance1 六窗口**同时是训练窗口**（LAB29 训练了这六段）→ 完成度 0.999 属 in-sample；"
+            "它只说明「能记住」，不说明「能迁移」。迁移证据只能看 heldout / unseen，或换成没训过的偏移窗口（LAB30）。")
     dance_txt = []
     for w in DANCE:
         d = cell_delta[w]["mean"]
@@ -215,14 +239,14 @@ def main() -> int:
             add("- 新颖度 dmin（LAB28 口径）vs 本轮 Δ 的 Spearman：**" + rho_txt + "**（n=6，探索性）")
             add("- dmin：" + "，".join("%s %.2f" % (w, dmin.get(w, 0.0)) for w in DANCE))
     add("")
-    add("## 4. 怎么读这张表（顺序）")
+    add("## 5. 怎么读这张表（顺序）")
     add("")
     add("1. 先看 LAB29 在 **train** 窗口有没有掉（掉 >0.1 = 训练被 7 段摊薄，后面所有对比都要打折）。")
     add("2. 再看 dance1 六窗口的 Δ：**一起变好** 还是 **只有个别窗口** —— 这直接决定写 (A) / (B') / (C)。")
     add("3. 再看 heldout / unseen：它们和 dance1 不是同一动作，**不该因为多练 dance1 而变好**；明显变差说明容量被占。")
     add("4. 最后才看存活帧与 MPKPE —— 完成度单独用会被「窗口自身难度」污染（LAB28 已证）。")
     add("")
-    add("## 5. 自检")
+    add("## 6. 自检")
     add("")
     add("- 本表 LAB29 的格子数应为 9 窗口 × 10 种子 = 90；" + wrap("lab29_cover.sh eval") + " 会按 summary.json 跳过已完成的。")
     add("- M4 / LAB27 的历史格子数：dance1 六窗口各 10，fight1 三窗口各 10（缺失会显示 n 更小）。")
@@ -239,6 +263,10 @@ def main() -> int:
         "completion": {p: {w: st[p][w] for w in WINDOWS} for p in POLICIES},
         "survival": {p: {w: sv[p][w] for w in WINDOWS} for p in POLICIES},
         "delta_vs_lab27": cell_delta,
+        "precision": {p: {w: {
+            "mpkpe_mean_cm": (sum(c["mpkpe"] for c in data[p][w].values()) / len(data[p][w])) if data[p][w] else None,
+            "root_err_mean_cm": (sum(c["root"] for c in data[p][w].values()) / len(data[p][w])) if data[p][w] else None,
+        } for w in WINDOWS} for p in POLICIES},
         "dmin": dmin,
     }
     (run / "lab29_cover.json").write_text(json.dumps(payload, ensure_ascii=False, indent=1))

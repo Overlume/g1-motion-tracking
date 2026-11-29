@@ -7,7 +7,7 @@
 > 项目指令来源：`<外部 brief 文档>`（用户 brief，2026-11-11 读入）。
 > 第一轮核验结论见 `docs/DECISIONS.md` 与 `docs/STATE.md`。
 
-## 结果（截至 2026-11-27，完整版见 [docs/REPORT.md](docs/REPORT.md)）
+## 结果（截至 2026-11-29，完整版见 [docs/REPORT.md](docs/REPORT.md)）
 
 | 阶段 | 内容 | 关键数字 |
 | --- | --- | --- |
@@ -95,6 +95,8 @@ MUJOCO_GL=egl environment/.venv/bin/python scripts/eval_tracking.py \
 | `--camera-min-distance` | 5.2 | follow 模式距离下限，越大越不容易被摔倒的机器人切边 |
 
 背景：mjlab 默认 `viewer.max_extra_envs=2`，只渲染「主 env + 2 个邻居」，所以 4 个 env 只显示 3 台机器人（与分辨率无关）；`--camera auto` 走 tracking 模式跟随单台，env 散开后容易出画。修复说明见 `docs/STATE.md` 的「取景修复」一节。
+
+| 全段覆盖训练 | dance1 六段 + fight1 S3 共 7 段（6999 帧）联合训练，9 窗口 × 10 种子 | 六窗口完成度全 **0.999**（in-sample）；train MPKPE 5.65 → **17.75 cm**、root 3.86 → **16.49 cm**；同动作未见窗口 0.097 → **0.094**（无迁移）；换片段 0.025 → **0.065**（10/10 但更飘） |
 
 ## 文档地图
 
