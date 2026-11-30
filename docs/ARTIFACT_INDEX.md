@@ -357,3 +357,17 @@
 - docs/learning/LAB13-mid-impulse.md — 顶部更正注 + §9 补测读数
 - docs/learning/LAB13-prediction.md — 按 80/90 N·s 重判 2.5/5（旧 1.5/5 作废）
 - docs/learning/LAB14-*.md / scripts/lab14_*.* — 重跑格改为 −y 60 / 80 N·s
+
+
+## 2026-11-30（LAB33 结果）
+
+- runs/20261130-002-lab33-quality/ — 误差预算完成度重算（零训练、零 GPU）：README + lab33_quality.md/json（六臂 QC@15/20/25 + TTFB + 逐种子 + 自检门 + (C) 判定）
+- scripts/lab33_quality.py — 多臂 QC/TTFB 计算 + 判定（读 seed*/metrics.csv；QC 分母 = 整段步数、终止后步不进分子）
+- scripts/lab33_run.sh — analyze/status/show 薄封装（默认 RUN=runs/20261130-002-lab33-quality）
+- scripts/lab33_figure.py — 双面板图（完成度 vs QC@20；near/far/LAB30 逐种子）
+- outputs/figures/lab33_quality.png — 上述图（REPORT §2.5.27 引用）
+- docs/learning/LAB33-quality.md — 讲义（定义、预注册判据、八条判定对答案、五坑、LAB34 规格、§7 实测）
+- docs/learning/LAB33-prediction.md — 预测（用户未作答，5 题参考回答）
+- docs/DECISIONS.md — D49：主尺改 QC@20 + TTFB@20；LAB34 = 训练期误差预算终止
+- docs/REPORT.md — §2.5.27 + §3 第 23 条 + §4 第 23 条
+
