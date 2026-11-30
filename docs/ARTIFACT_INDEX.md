@@ -128,6 +128,14 @@
 - scripts/lab14_replicate.sh — LAB14 重复实验（run/report/show；每遍写 <run>/rep<N>/，复用 LAB12 评估与判分）
 - scripts/lab14_compare.py — LAB14 汇总比较（每格×每遍计数、逐种子矩阵、噪声判定、与 LAB13 基线对照）
 
+## 2026-11-30（LAB32 2 段 / 2999 帧）
+
+- runs/20261130-001-lab32-twoseg/：README（10 节：目的假设 / 时间线 / 协议核对 / 主探针 / 判定 / 精度审计 / 判读 / 局限 / 文件 / 下一步）、lab32_twoseg.md|json、eval/<window>/seed*/{summary.json,metrics.csv}、eval.log、arms/two/…（ckpt model_52998.pt sha fddbe5ea…32cb2d 与 packed 目录；train.log 427 MB 不入库）、git diff 快照
+- scripts/lab32_twoseg.sh：build/train/eval/report/status；单臂 2 段打包，训练可中断续训，评估按 summary.json 跳过，拒绝 RUN=runs，评估前校验 iter ≥ 52998
+- scripts/lab32_report.py：主探针 6 行对照表 + 自检门 + (T)/(S)/(M)/(X) 判定 + 精度/同视界 + 双面板图
+- outputs/figures/lab32_twoseg.png：主探针柱状 + 「完成度 vs MPKPE」散点
+- 讲义 docs/learning/LAB32-twoseg.md、预测 docs/learning/LAB32-prediction.md（未作答，只给参考回答）
+- 结论：2 段 2999 帧 0.302 vs 3 段 2999 帧 0.999 → 阈值是「至少 3 段」不是总帧数；数据侧关门。D48。
 ## 2026-11-30（LAB31 near vs far）
 
 - runs/20261129-002-lab31-nearfar/：README（10 节：设计 / 时间 / 协议核对 / 主探针 / 判定 / 精度审计 / 判读 / 局限 / 文件 / 下一步）、lab31_nearfar.md|json、lab31_audit.md|json、eval/<arm>/<window>/seed*/{summary.json,metrics.csv}、eval.log、arms/<arm>/…（ckpt 与 packed 目录；train.log 不入库）
