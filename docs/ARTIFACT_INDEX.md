@@ -128,6 +128,16 @@
 - scripts/lab14_replicate.sh — LAB14 重复实验（run/report/show；每遍写 <run>/rep<N>/，复用 LAB12 评估与判分）
 - scripts/lab14_compare.py — LAB14 汇总比较（每格×每遍计数、逐种子矩阵、噪声判定、与 LAB13 基线对照）
 
+## 2026-11-30（LAB31 near vs far）
+
+- runs/20261129-002-lab31-nearfar/：README（10 节：设计 / 时间 / 协议核对 / 主探针 / 判定 / 精度审计 / 判读 / 局限 / 文件 / 下一步）、lab31_nearfar.md|json、lab31_audit.md|json、eval/<arm>/<window>/seed*/{summary.json,metrics.csv}、eval.log、arms/<arm>/…（ckpt 与 packed 目录；train.log 不入库）
+- scripts/lab31_nearfar.sh：build/train/eval/report/status；两臂各 3 段打包，训练可中断续训，评估按 summary.json 跳过，拒绝 RUN=runs，评估前校验 iter ≥ 52998
+- scripts/lab31_report.py：主探针 5 行对照表 + 自检门 + (N)/(F)/(X)/(M) 判定 + 精度列 + 双面板图
+- scripts/lab31_audit.py：同视界审计（截到 done 帧；held-out 按种子配对 K_s）
+- outputs/figures/lab31_nearfar.png：主探针柱状 + 「完成度 vs MPKPE」散点
+- 讲义 docs/learning/LAB31-nearfar.md、预测 docs/learning/LAB31-prediction.md（未作答，只给参考回答）
+- 结论：3 段（≈3000 帧）就够、邻接无关（near/far Δ = 0.000）；2 → 3 段是阈值；w040 MPKPE 19–21 cm 仍是自检窗的 2–3 倍。D47。
+
 ## 2026-11-29（LAB30 留两窗训练）
 
 - [runs/20261129-001-lab30-loo](../runs/20261129-001-lab30-loo/README.md) — 5 段（fight1 S3 0–20 s + dance1 0/20/60/100 s，丢掉 40–60 / 80–100）联合训练；训练 1 h 32 min 17 s、评估 90 次 55 min 28 s；ckpt sha 4a37cec3…f15c644fcd。主表 `lab30_loo.md|json`、同视界分析 `lab30_audit.md|json`；图 `outputs/figures/lab30_loo.png`。
