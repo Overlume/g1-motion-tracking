@@ -173,8 +173,8 @@ status_stage() {
   for arm in $ARMS; do
     ck="$(ls "$RUN"/arms/"$arm"/logs/g1_tracking/*/model_*.pt 2>/dev/null | grep -v "/pretrained/" | sort -V | tail -1 || true)"
     n="-"
-    [ -n "$ck" ] && n="$(iter_of "$ck")"
-    d=$(ls -d "$RUN"/eval/"$arm"/w040/seed* 2>/dev/null | wc -l)
+    if [ -n "$ck" ]; then n="$(iter_of "$ck")"; fi
+    d=$(ls -d "$RUN"/eval/"$arm"/w040/seed* 2>/dev/null | wc -l || true)
     say "arm=$arm ckpt_iter=$n w040_reps=$d"
   done
 }

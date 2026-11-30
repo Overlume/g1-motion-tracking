@@ -119,9 +119,9 @@ EOF
 ls "$RUN"
 ```
 
-**自检**：**必须**看到 `ls "$RUN"» 只列出 `README.md»。如果列出了 50 多个目录，说明 `RUN» 被设成了 `runs» 本身——立刻停，删掉误写的 README 再重来。
+**自检**：**必须**看到 `ls "$RUN"` 只列出 `README.md`。如果列出了 50 多个目录，说明 `RUN` 被设成了 `runs` 本身——立刻停，删掉误写的 README 再重来。
 
-> 不要写 `runs/<日期>-001-…» 这种带尖括号的路径：尖括号在 bash 里是重定向，会把路径拆坏。
+> 不要写 `runs/<日期>-001-…` 这种带尖括号的路径：尖括号在 bash 里是重定向，会把路径拆坏。
 
 ### 步骤 3：build（检查输入，约 10 秒）
 
@@ -151,7 +151,7 @@ RUN=runs/20261129-002-lab31-nearfar
 tail -f "$RUN/train.log"
 ```
 
-**中断了怎么办**：直接重跑步骤 4 的同一条命令。脚本会从 `<run>/arms/<臂>/logs/…/model_*.pt» 里找最新 ckpt，续训到 52998；已经到位的臂会打印「无需再训」并跳过。
+**中断了怎么办**：直接重跑步骤 4 的同一条命令。脚本会从 `<run>/arms/<臂>/logs/…/model_*.pt` 里找最新 ckpt，续训到 52998；已经到位的臂会打印「无需再训」并跳过。
 
 **训练完成后核对**（这一步不做，后面的数字都不可信）：
 
@@ -164,7 +164,7 @@ for arm in near far; do
   P=$(ls -d "$RUN"/arms/$arm/logs/g1_tracking/*/params | grep -v pretrained)
   grep -n 'motion_file' "$P/env.yaml"
   grep -n 'num_envs\|max_iterations' "$P/env.yaml" "$P/agent.yaml" | head -4
-  python - <<PY
+  environment/.venv/bin/python - <<PY
 import json, numpy as np
 b = "$RUN/arms/$arm/motion_packed/"
 print("ends", np.load(b + "motion_ends.npy").tolist())
@@ -183,7 +183,7 @@ RUN=runs/20261129-002-lab31-nearfar
 LAB31_RUN="$RUN" bash scripts/lab31_nearfar.sh eval 2>&1 | tee "$RUN/eval.log"
 ```
 
-50 次，逐格打印 `near/w040/seed101» 这样的行；已有 summary.json 的格会打印 skip（断了重跑就是续跑）。
+50 次，逐格打印 `near/w040/seed101` 这样的行；已有 summary.json 的格会打印 skip（断了重跑就是续跑）。
 
 ### 步骤 6：出表、按顺序读数（约 2 分钟）
 
@@ -206,7 +206,7 @@ ls -l outputs/figures/lab31_nearfar.png
 
 ### 步骤 7：填 README、同步文档、提交（约 15 分钟）
 
-1. 把结果填进 `$RUN/README.md»：时间线、两臂主探针表、判定、精度、判读 5 条、局限、文件清单。
+1. 把结果填进 `$RUN/README.md`：时间线、两臂主探针表、判定、精度、判读 5 条、局限、文件清单。
 2. 八处文档同步（照 HANDOFF §8）：
    - docs/REPORT.md 新增 §2.5.25
    - docs/DECISIONS.md 新增 D47
@@ -234,7 +234,7 @@ bash /tmp/push_lab31.sh
 
 ## 3 通过判定（8 条，全过才算这一轮做完）
 
-1. 两臂 ckpt 的 iter 都是 52998，且 `motion_ends» 都是 [999 1999 2999]，names 与设计一致。
+1. 两臂 ckpt 的 iter 都是 52998，且 `motion_ends` 都是 [999 1999 2999]，names 与设计一致。
 2. 两臂 num_envs = 4096、max_iterations = 3000、agent seed = 0（params/*.yaml 可查）。
 3. 50 个 summary.json 齐全（每臂 w040×10、自检 2 窗×5、heldout×5），且 checkpoint 字段都指向本轮 ckpt。
 4. 自检门 PASS：两臂在两个训练过的 dance 窗上 ≥ 0.95。
@@ -249,13 +249,14 @@ bash /tmp/push_lab31.sh
 
 | 现象 | 原因 | 处理 |
 |---|---|---|
-| `[ERR] RUN 不能是 runs 本身» | RUN 设成了 runs | 用步骤 2 的完整目录名 |
-| `[ERR] 找不到 near 的 ckpt» | 训练没跑或跑在别的 run | 先跑 train，或确认 LAB31_RUN 一致 |
-| `[ERR] ckpt 只到 iter 50001…» | 训练被中断后只做了冒烟 | 重跑 train（自动续训） |
+| `[ERR] RUN 不能是 runs 本身` | RUN 设成了 runs | 用步骤 2 的完整目录名 |
+| `[ERR] 找不到 near 的 ckpt` | 训练没跑或跑在别的 run | 先跑 train，或确认 LAB31_RUN 一致 |
+| `[ERR] ckpt 只到 iter 50001…` | 训练被中断后只做了冒烟 | 重跑 train（自动续训） |
 | OOM / CUDA out of memory | 4096 envs 在 6 GB 上满载 | 关掉浏览器/其他 CUDA 进程；不要减小 envs（会破坏可比性） |
-| 某格一直 skip | 已有 summary.json | 想重跑就 `LAB31_FORCE=1» 再跑 eval |
-| 判定显示 `(无效)» | 自检门 FAIL | 先看该臂训练窗的 summary.json，别解读主探针 |
-| 推送报 `could not read Username» | credential helper 没被单引号包住 | 用步骤 7 的脚本文件推送 |
+| 某格一直 skip | 已有 summary.json | 想重跑就 `LAB31_FORCE=1` 再跑 eval |
+| 判定显示 `(无效)` | 自检门 FAIL | 先看该臂训练窗的 summary.json，别解读主探针 |
+| 推送报 `could not read Username` | credential helper 没被单引号包住 | 用步骤 7 的脚本文件推送 |
+| `Command python not found` | 系统没有 python 这个别名 | 核对协议时用 `environment/.venv/bin/python`（步骤 4 末尾那段已改好） |
 
 ---
 
@@ -265,7 +266,7 @@ bash /tmp/push_lab31.sh
 2. **完成度饱和就收工**：本项目终止只约束 z 方向 ±0.25 m，水平漂 20 cm 不终止；必须同时看 MPKPE/root（LAB30 就是 0.999 + 20.8 cm）。
 3. **拿不同存活长度的 MPKPE 互比**：LAB27 的 13.3 cm 只覆盖 54 帧，不能和 near/far 并列。
 4. **两臂并行训练**：6 GB 显存会 OOM；串行跑，续训靠重跑同一条命令。
-5. **用 `tee» 把训练日志打到终端**：train.log 几百 MB，会卡住终端；训练重定向到文件，另开窗口 `tail -f»。
+5. **用 `tee` 把训练日志打到终端**：train.log 几百 MB，会卡住终端；训练重定向到文件，另开窗口 `tail -f`。
 
 ---
 
