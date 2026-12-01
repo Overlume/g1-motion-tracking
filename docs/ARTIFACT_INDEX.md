@@ -371,3 +371,14 @@
 - docs/DECISIONS.md — D49：主尺改 QC@20 + TTFB@20；LAB34 = 训练期误差预算终止
 - docs/REPORT.md — §2.5.27 + §3 第 23 条 + §4 第 23 条
 
+
+## 2026-12-01（LAB34 结果）
+
+- runs/20261201-001-lab34-budget/ — 训练期误差预算终止（判定 X）：README（10 节）+ lab34_quality.md/json/png（主表、逐种子、判定、双面板图）+ train.log（不入库）
+- runs/20261201-001-lab34-budget/audit/ — packed / w040 的 term_audit.json/md + virtual_term.md（离线阈值×窗口屏）
+- scripts/lab34_virtual_term.py — 离线虚拟终止屏（far 干净 rollout × 滑动起点，预测不同 th/win 下的 episode 砍伐中位长度）
+- outputs/figures/lab34_budget.png — report 双面板图（REPORT §2.5.28 引用）
+- docs/learning/LAB34-budget-term.md — 讲义 §7 实测与讲评（含 w000 vs w100 选择性存活、为什么 (X) 不进 (C)）
+- docs/learning/LAB34-prediction.md — 预测 5 题参考回答（用户未作答 → 不判分）
+- docs/DECISIONS.md — D50：硬终止线关门，LAB35 = 奖励侧（r = −mpkpe_cm/20）
+- docs/REPORT.md — §2.5.28 + §3 第 24 条 + §4 第 24 条
