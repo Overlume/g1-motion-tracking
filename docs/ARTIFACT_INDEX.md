@@ -382,3 +382,21 @@
 - docs/learning/LAB34-prediction.md — 预测 5 题参考回答（用户未作答 → 不判分）
 - docs/DECISIONS.md — D50：硬终止线关门，LAB35 = 奖励侧（r = −mpkpe_cm/20）
 - docs/REPORT.md — §2.5.28 + §3 第 24 条 + §4 第 24 条
+
+
+
+## 2026-12-01（LAB35 结果）
+
+- runs/20261201-002-lab35-reward/ — 奖励侧 MPKPE L1（判定 X）：README（10 节）+ lab35_quality.md/json/png（主表、自检、逐种子、判定）+ train.log（不入库）
+- runs/20261201-002-lab35-reward/arms/reward/ — ckpt model_52998（sha 67c50f04…）、params/env.yaml（rewards.motion_mpkpe_l1 weight 1.0 / scale_cm 20.0）、params/agent.yaml、git diff 快照
+- scripts/lab35_mpkpe_reward.py — 奖励项 motion_mpkpe_l1 = -mpkpe_cm/20（与 eval 同一个 compute_mpkpe）
+- scripts/lab35_reward_train.py — LAB35 训练入口（数据 / 迭代 / 种子 / 热启动同 LAB31 far；smoke / 续训）
+- scripts/lab35_reward.sh — build/train/eval/report/status
+- scripts/lab35_report.py — 读 eval/reward 与 far 基线、核 env.yaml 奖励项、按 D50/D51 判 (A)/(B)/(C)/(X)
+- scripts/lab35_diag_ee.py — 逐末端 z 误差 rollout 诊断（5 种子 × 2 臂，定位 right_wrist_yaw_link）
+- outputs/figures/lab35_reward.png — report 双面板图（REPORT §2.5.29 引用）
+- docs/learning/LAB35-mpkpe-reward.md — 讲义 §7 实测与讲评
+- docs/learning/LAB35-prediction.md — 预测 5 题参考回答（用户未作答 → 不判分）
+- docs/DECISIONS.md — D51：mean vs max 错配，LAB36 = 逐末端 z 最大惩罚
+- docs/REPORT.md — §2.5.29 + §3 第 25 条 + §4 第 25 条
+
