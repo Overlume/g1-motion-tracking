@@ -454,3 +454,12 @@
 - docs/learning/LAB39-root-weight.md — 讲义（漂移证据、设计、判据、命令、FAQ、完成判定）
 - docs/learning/LAB39-prediction.md — 预测 5 题（参考回答待结果后写）
 - docs/DECISIONS.md — D55：协议漂移与 LAB39 判据
+
+## 2026-12-02（LAB39 结果）
+
+- runs/20261202-004-lab39-root-w15/README.md — 10 节（主表、逐种子悬崖、训练窗/held-out、训练统计、判定、读法、限制）
+- runs/20261202-004-lab39-root-w15/lab39_quality.md|json — 三臂判分表与原始数据（协议核验 PASS）
+- outputs/figures/lab39_root_w15.png — 三柱 + 逐种子 QC@20 双面板图（REPORT §2.5.33 引用）
+- docs/REPORT.md — §2.5.33 + §3 第 29 条 + §4 第 29 条
+- docs/DECISIONS.md — D56：1.5 不采纳、交付保持 0.5 两 seed、不再开权重实验
+- docs/learning/LAB39-root-weight.md — 讲义 §7 实测与讲评、预测参考回答（用户未作答 → 不判分）
