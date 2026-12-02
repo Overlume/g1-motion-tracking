@@ -426,3 +426,15 @@
 - docs/learning/LAB37-eez4-reward.md — 讲义 §7 实测与讲评
 - docs/learning/LAB37-prediction.md — 预测 5 题参考回答（用户未作答 → 不判分）
 - docs/DECISIONS.md — D53：奖励侧精度路线关门，far 锁定交付基线，LAB38 = far 第二训练 seed
+
+## 2026-12-02（LAB38 结果）
+
+- runs/20261202-003-lab38-far-s1/ — far 第二训练 seed（判定 X）：README（10 节）+ lab38_quality.md|json|png
+- runs/20261202-003-lab38-far-s1/arms/far_s1/ — ckpt model_52998（sha 41c6858d…）、params/env.yaml（seed: 1）、motion_packed
+- runs/20261202-003-lab38-far-s1/eval/far_s1/{w040,w000,w100,heldout}/ — 25 个 metrics.csv + summary.json（eval 不入库）
+- scripts/lab38_seed.sh — build/train/eval/report/status（ARM=far_s1、--seed 1）
+- scripts/lab38_report.py — far vs far_s1 逐种子配对 + 协议核验 + (A)/(B)/(C)/(X)
+- outputs/figures/lab38_seed.png — report 双面板图（REPORT §2.5.32 引用）
+- docs/learning/LAB38-seed.md — 讲义 §7 实测与讲评
+- docs/learning/LAB38-prediction.md — 预测 5 题参考回答（用户未作答 → 不判分）
+- docs/DECISIONS.md — D54：交付基线按两 seed 报、不再加 seed、转交付收尾
