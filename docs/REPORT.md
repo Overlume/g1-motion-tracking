@@ -9,6 +9,8 @@
 
 在 6 GB 笔记本 GPU 上跑通了 G1（29 DoF）在 mjlab 上的动作模仿闭环：官方预训练策略在舞蹈动作上完成度 1.00（MPKPE 10.74 cm），但在格斗动作上 5/5 摔倒；把根位置奖励权重从 0.5 提到 1.5、在目标片段上微调 3000 iter 后，root 误差从 25.72 cm 降到 **3.90 cm（−84.8%）**，R-MPKPE 6.10 → 3.66 cm；**但该策略只对这个 20 s 窗口成立**——换到同片段的另一个窗口，完成度从 0.999 掉到 **0.101**；受控推力实验把侧向（+y）的倒地阈值收窄到两级：**0.81 m/s 起出现真倒地、0.90 m/s 多数倒地**；+x/−x/−y 在 1.80–3.60 m/s 的“终止”发生在倒地之前（推后 0.14–0.30 s 的误差判罚，80 次 rollout 姿态审计，`runs/20261118-003-posture-audit`），但**关掉终止再跑 30 次后，其中 23 次在 1–2.5 s 内真的躺下**（`runs/20261119-001-lab12-recovery`）：只有 2 次稳住、5 次摔后站回，600 N·s（3.6 m/s 当量）对四个方向都致命。
 
+**交付状态（2026-12-02，D54）**：训练侧（DR 三档加强、观测加世界系根位姿）与奖励侧（MPKPE 奖励、ee-z 奖励及其定标）都已按预注册判据跑完并关门——结论是「不改交付基线的配方」；数据侧停在「至少 3 段 / 约 3000 帧」（D47 / D48）。交付基线是 **LAB31 far**（fight1 S3 0–20 s + dance1 0–20 s + 100–120 s，2999 帧）：训练 seed 0 在留出窗 dance1 40–60 s 上完成度 **0.999**、QC@20 **0.491**、TTFB@20 中位 **1.68 s**；训练 seed 1 完成度 **0.800**、QC@20 **0.454**、TTFB **4.28 s**（6/10 评估种子 0.999、QC 0.594–0.618，4/10 在 6.0 s 被腕 z 终止，不是摔倒）。引用本仓库数字时必须带：训练 seed、评估种子数、终止口径（终止开、整段 20 s），以及完成度之外的精度指标。
+
 ## 1. 设置
 
 | 项 | 值 |
@@ -893,7 +895,7 @@ LAB36（D52）指出 ee-z 项只占总回报 ≈1%、尖峰仍在。本格按 D5
 
 22. **数据侧阈值由「段数」而不是「总帧数」决定**（LAB32，D48）：固定 2999 帧、只把段数从 3 降到 2（fight1 20 s + dance1 40 s 连续），w040 完成度 **0.999 → 0.302**（10/10 ≤ 0.303，CP 下界 0.000），自检窗仍 1.000 / 0.999 → 训练窗能记住、留出窗跟不住。所以「加时长 / 加总帧数就能泛化」不成立，约 3000 帧至少要切成 3 段；数据侧到此关门。
 
-23. **完成度是一把饱和的尺子**（LAB33，§2.5.27，D49）：3 段臂完成度 0.999，但 QC@20 只有 **0.589（near）/ 0.491（far）**、TTFB@20 中位 1.7–2.2 s → 只有约一半时间同时压在两个 20 cm 内；near / far 的完成度 Δ = 0.000，QC@20 Δ = **+0.098（10/10）** → 完成度会吞掉臂间精度差；M4 / LAB27 的 QC 低主要是「早死」（存活 0.9–2.0 s，活着时 36% / 70% 在预算内）。→ 方法侧主尺改为 QC@20 + TTFB@20，完成度降为辅助。
+23. **完成度是一把饱和的尺子**（LAB33，§2.5.27，D49）：3 段臂完成度 0.999，但 QC@20 只有 **0.589（near）/ 0.491（far）**、TTFB@20 中位 1.7–2.2 s → 只有约一半时间同时压在两个 20 cm 内；near / far 的完成度 Δ = 0.000，QC@20 Δ = **+0.098（10/10）** → 完成度会吞掉臂间精度差；M4 / LAB27 的 QC 低主要是「早死」（存活 0.9–2.0 s，活着时 36% / 70% 在预算内）。→ 方法侧主尺改为 QC@20 + TTFB@20，完成度降为辅助。　以上都是训练 seed 0；LAB38 之后 far 必须按两 seed 引用（0.999 / 0.491 vs 0.800 / 0.454，§2.5.32 / D54），单 seed 的 0.999 不能当交付数字。
 
 
 24. **硬终止按主尺设阈值会饿死训练**（LAB34，§2.5.28，D50）：把「mpkpe 或 root > 20 cm 连续 0.5 s」加成训练期终止项后，w040 的 QC@20 **0.491 → 0.055**、完成度 0.999 → 0.166（10/10 更差，配对 Δ −0.436），w100 自检 0.109 / 0.031。机制：基线 far 自己在 w100 上就有 **14.3%** 的步数越界（w000 是 0），终止项把快片段每集砍到 1–2 s、训练 episode 从 318 步降到 167 步 → 策略只学会「不会被砍的那一段」。**终止项决定 episode 长度，奖励决定行为**：用主尺当终止项不会把精度要求传下去，只会把学习信号切碎。
@@ -965,7 +967,7 @@ LAB36（D52）指出 ee-z 项只占总回报 ≈1%、尖峰仍在。本格按 D5
 
 22. LAB32（§2.5.26）只证明了「此数据下 2 段 2999 帧不够」：2 段臂是 20 s + 40 s（不均匀）、3 段臂是 3 × 20 s，「段数」与「每段时长/段内多样性」同时变；每臂 1 个训练 seed、held-out 只 5 种子、没有视频核验；「4 段 × 15 s」这格没做，不能据此断言「段数 = 3 是严格阈值」。
 
-23. LAB33（§2.5.27）是**派生指标**：QC / TTFB 全部由历史 rollout 的逐帧 metrics 重算，没有新训练、没有视频核验；阈值 20 cm 是选定的（15 / 25 只作趋势），换阈值方向会变（near / far 在 25 cm 处 0.720 / 0.705 已收敛）；六个臂的 rollout 来自不同 lab，但探针窗、种子、评估脚本一致；near / far 的 QC 差只有 1 个训练 seed，不能当「数据质量」结论；M4 / LAB27 的 QC 受存活长度支配，不能与 3 段臂直接比「精度」。
+23. LAB33（§2.5.27）是**派生指标**：QC / TTFB 全部由历史 rollout 的逐帧 metrics 重算，没有新训练、没有视频核验；阈值 20 cm 是选定的（15 / 25 只作趋势），换阈值方向会变（near / far 在 25 cm 处 0.720 / 0.705 已收敛）；六个臂的 rollout 来自不同 lab，但探针窗、种子、评估脚本一致；near / far 的 QC 差只有 1 个训练 seed，不能当「数据质量」结论；M4 / LAB27 的 QC 受存活长度支配，不能与 3 段臂直接比「精度」。　另外，这些数字来自单个训练 seed（seed 0）；双 seed 复测见 §2.5.32 / D54。
 
 
 24. LAB34（§2.5.28）只有 **1 个训练 seed**；机制论证（episode starvation）来自 far 的干净 rollout、训练等价环境 audit 与离线虚拟终止屏，**没有梯度范数、视频核验或学习曲线分解**；虚拟屏只扫了 far 的 rollout 且不含 RSI 重启的瞬态，在 w100 上比真实 play 环境乐观（预测 7.2 s vs 实测 1.92 s）；「30 cm / 1.0 s 也救不了」是离线屏的推断，未真的重训；held-out 只有 5 种子，0.023 与基线 0.099 的差别不宜单独引用。
@@ -982,21 +984,33 @@ LAB36（D52）指出 ee-z 项只占总回报 ≈1%、尖峰仍在。本格按 D5
 bash scripts/setup_env.sh
 
 # 动作（需要自备 LAFAN1 BVH，见 docs/SOURCES.md；本仓库不分发数据）
-environment/gmr-venv/bin/python scripts/gmr_bvh_to_csv.py --bvh <bvh> --start-frame 0 --max-frames 600 \
-  --out-pkl data/processed/gmr/s3.pkl --out-csv data/processed/gmr/s3.csv
-environment/.venv/bin/python scripts/csv_to_npz_local.py --input-fps 30 --output-fps 50
+# BVH → GMR 重定向（示例用 dance1；--max-frames 600 = 30 fps 下 20 s）
+environment/gmr-venv/bin/python scripts/gmr_bvh_to_csv.py \
+  --bvh data/raw/lafan1/bvh/dance1_subject1.bvh --format lafan1 --robot unitree_g1 \
+  --start-frame 0 --max-frames 600 --fps 30 \
+  --out-pkl data/processed/gmr/dance1.pkl --out-csv data/processed/gmr/dance1.csv
+# CSV（30 fps）→ mjlab npz（50 fps）
+environment/.venv/bin/python scripts/csv_to_npz_local.py \
+  --input-file data/processed/gmr/dance1.csv --output-file data/processed/dance1_full.npz \
+  --input-fps 30 --output-fps 50
+# 切 20 s 窗口；dance 窗口要过地面校正（训练参考穿地 32.9 → 3.5 mm，D41 闸）
+environment/.venv/bin/python scripts/lab27_ground_fix.py \
+  --src data/processed/dance1_full.npz --start-s 0 --dur-s 20 \
+  --out data/processed/dance1_000s_20s_gfix.npz
+# fight1 S3 0–20 s 产物：data/processed/fight1_s3_000s_20s.npz（sha256 965f2c4b…）
 
-# 训练（M4：4096 env × 3000 iter，从官方 ckpt 续训）
-environment/.venv/bin/train Mjlab-Tracking-Flat-Unitree-G1 \
-  --env.commands.motion.motion-file data/processed/fight1_s3_000s_20s.npz \
-  --env.scene.num-envs 4096 --agent.seed 0 --agent.max-iterations 3000 \
-  --agent.num-steps-per-env 24 --agent.save-interval 500 --agent.logger tensorboard \
-  --agent.resume True --agent.load-run pretrained --agent.load-checkpoint model_49999.pt
+# 训练 + 评估（LAB31 far：3 段 / 2999 帧；两臂共约 3 h 40，训练可断点续训）
+LAB31_RUN=runs/20261129-002-lab31-nearfar bash scripts/lab31_nearfar.sh build
+LAB31_RUN=runs/20261129-002-lab31-nearfar bash scripts/lab31_nearfar.sh train
+LAB31_RUN=runs/20261129-002-lab31-nearfar bash scripts/lab31_nearfar.sh eval
+LAB31_RUN=runs/20261129-002-lab31-nearfar bash scripts/lab31_nearfar.sh report
+# 历史基线 M4（单段 3000 iter）的完整训练命令见 runs/20261117-001-m4-w15-finetune/README.md 与 scripts/m4_scale_train.sh
 
-# 评估（5 种子）
+# 单条协议口径评估（终止开、整段 20 s；种子 101–110 得逐种子分布）
 MUJOCO_GL=egl environment/.venv/bin/python scripts/eval_tracking.py \
-  --checkpoint-file <ckpt> --motion-file data/processed/fight1_s3_000s_20s.npz \
-  --seed 101 --out runs/YYYYMMDD-001-eval
+  --checkpoint-file runs/20261129-002-lab31-nearfar/arms/far/logs/g1_tracking/*/model_52998.pt \
+  --motion-file data/processed/dance1_040s_20s_gfix.npz \
+  --seed 101 --max-steps 0 --out runs/20261202-100-eval-far-w040
 
 # 扰动（M5：4 方向 × 3 档 × 5 种子）
 bash scripts/m5_perturb.sh run && bash scripts/m5_perturb.sh report
@@ -1008,6 +1022,7 @@ bash scripts/m5_perturb.sh run && bash scripts/m5_perturb.sh report
 - **mjlab**（Apache-2.0）、**GMR**（MIT）以依赖形式使用，不复制进仓库；版本/commit 见 `docs/SOURCES.md`。
 - **BONES-SEED** 未使用（专有学术许可，D4）。
 - 本仓库自己的代码与文档：MIT（见 `LICENSE`）；第三方组件与数据见 `THIRD_PARTY_NOTICES.md`。
+- **产物**：训练权重（`model_*.pt`）、eval 明细与视频不入库（`.gitignore`）；仓库只含脚本、run README 与指标摘要——可复现，但不重新分发第三方数据/权重。
 
 ## 7. 未来工作
 

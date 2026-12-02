@@ -438,3 +438,10 @@
 - docs/learning/LAB38-seed.md — 讲义 §7 实测与讲评
 - docs/learning/LAB38-prediction.md — 预测 5 题参考回答（用户未作答 → 不判分）
 - docs/DECISIONS.md — D54：交付基线按两 seed 报、不再加 seed、转交付收尾
+
+## 2026-12-02（交付收尾）
+
+- README.md — 结果表补齐 LAB29–LAB38 十行（原被误插到「取景参数」之后）；加「口径（2026-12-02）」与「far 两个训练 seed」blockquote；快速开始第 4 步改成协议口径（--max-steps 0）。
+- docs/REPORT.md — §0 新增「交付状态（2026-12-02，D54）」段；§3/§4 第 23 条加单训练 seed 限定；§5 复现命令写实（去 `<ckpt>`/`<bvh>` 占位符、修正 csv_to_npz 参数、加 LAB31 far 与协议口径评估）；§6 加「产物不入库」说明。
+- docs/PLAN.md — 新增「交付收尾」项。
+- docs/DECISIONS.md — D54（LAB38 结果时写入，交付按两 seed 报）。

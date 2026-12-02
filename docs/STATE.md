@@ -773,3 +773,10 @@ ny_j55 = **20/19/19（58/60，97%）** → 交点从 ≈44.4 推到 **≈51.8 N�
 - 判定 **(X)**（完成度 0.800 < 0.90）；协议 PASS → 不是协议问题，是「0.999」不可复现。
 - **D54**：交付按两 seed 报（0.999/0.491 vs 0.800/0.454；6/10 干净 0.999/0.594–0.618），不再加 seed，转交付收尾。
 - 文档：REPORT §2.5.32 + §3/§4 第 28 条、D54、PLAN 勾选 + 实测、ARTIFACT_INDEX、README 表、讲义 §7、预测参考回答（用户未作答 → 不判分）；图 outputs/figures/lab38_seed.png。
+
+## 交付收尾（2026-12-02）
+
+- README 结果表：LAB29–LAB38 十行从「取景参数」之后搬回主表（27 行），日期改 2026-12-02；表后加「口径（2026-12-02）」blockquote（除 LAB38 均为单训练 seed；far 按两 seed 引用）。
+- REPORT：§0 新增「交付状态（2026-12-02，D54）」；§3/§4 第 23 条加单 seed 限定；§5 复现命令去掉 `<ckpt>`/`<bvh>` 占位符、修正 csv_to_npz 参数（--input-file/--output-file）、加 LAB31 far 训练/评估与协议口径单条评估；§6 加「产物不入库」。
+- 图与路径核对：README / REPORT / ARTIFACT_INDEX / STATE / PLAN 中 outputs/、scripts/、runs/ 引用 0 缺失；LICENSE 与 THIRD_PARTY_NOTICES.md 均在。
+- 无新增实验；冻结协议（M4 ckpt、LAB12 扰动、评估种子 101–120）未动。
