@@ -400,3 +400,17 @@
 - docs/DECISIONS.md — D51：mean vs max 错配，LAB36 = 逐末端 z 最大惩罚
 - docs/REPORT.md — §2.5.29 + §3 第 25 条 + §4 第 25 条
 
+## 2026-12-02（LAB36 结果）
+
+- runs/20261201-003-lab36-eez/ — 奖励对齐终止（判定 C）：README（10 节）+ lab36_quality.md|json|png
+- runs/20261201-003-lab36-eez/arms/eez/ — ckpt model_52998（sha c9db502c…）、params/env.yaml（含 motion_mpkpe_l1 + motion_ee_z_l1）、motion_packed
+- runs/20261201-003-lab36-eez/eval/eez/{w040,w000,w100,heldout}/ — 25 个 metrics.csv + summary.json（eval 不入库）
+- scripts/lab36_ee_z_reward.py — 奖励项 motion_ee_z_l1 = -max_{4 ee}(|z_err|)/0.25（与 ee_body_pos 同式子）
+- scripts/lab36_reward_train.py — LAB36 训练入口（同时挂 mpkpe 与 ee-z）
+- scripts/lab36_reward.sh — build/train/eval/report/status（ARM=eez）
+- scripts/lab36_report.py — 三臂对照 + 两个奖励项核验 + 判据 (A)/(B)/(C)/(X)
+- scripts/lab36_diag_zspike.py — 关掉 ee 终止跑 8 s，记录 4 末端 |z| 尖峰（far / reward / eez × 3 种子）
+- outputs/figures/lab36_eez.png — report 双面板图（REPORT §2.5.30 引用）
+- docs/learning/LAB36-eez-reward.md — 讲义 §7 实测与讲评
+- docs/learning/LAB36-prediction.md — 预测 5 题参考回答（用户未作答 → 不判分）
+- docs/DECISIONS.md — D52：时间平均 vs 瞬时最大，LAB37 = ee-z 权重定标 4.0
