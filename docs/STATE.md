@@ -780,3 +780,11 @@ ny_j55 = **20/19/19（58/60，97%）** → 交点从 ≈44.4 推到 **≈51.8 N�
 - REPORT：§0 新增「交付状态（2026-12-02，D54）」；§3/§4 第 23 条加单 seed 限定；§5 复现命令去掉 `<ckpt>`/`<bvh>` 占位符、修正 csv_to_npz 参数（--input-file/--output-file）、加 LAB31 far 训练/评估与协议口径单条评估；§6 加「产物不入库」。
 - 图与路径核对：README / REPORT / ARTIFACT_INDEX / STATE / PLAN 中 outputs/、scripts/、runs/ 引用 0 缺失；LICENSE 与 THIRD_PARTY_NOTICES.md 均在。
 - 无新增实验；冻结协议（M4 ckpt、LAB12 扰动、评估种子 101–120）未动。
+
+## LAB39 协议漂移与回归实验（2026-12-02）
+
+- 发现（收尾核对 env.yaml）：M4 的 `motion_global_root_pos.weight` = 1.5，LAB27 起多片段臂 = 0.5（mjlab 默认）；两边 env.yaml 逐行 diff 只有这一行 + `motion_file`；原因 `scripts/lab27_multiclip_train.py` 未覆盖该权重（D55）。
+- 影响：约 20 处「其余全同 M4」少这一项；near/far、two/3 段、LAB34–37、LAB38 两 seed 的内部对照不受影响；D53 不覆盖本次恢复。
+- 工具（已就绪）：`scripts/lab27_multiclip_train.py` 新增 `--root-weight`；`scripts/lab39_protocol.sh`（far15，build/train/eval/report/status）+ `scripts/lab39_report.py`（三臂 + 协议核验 + (A)/(B)/(C)/(X)）+ 讲义 `docs/learning/LAB39-root-weight.md`、`LAB39-prediction.md`。
+- 预注册判据：门 = w000/w100 完成度 ≥0.95 且 w100 QC@20 ≥0.60、w040 完成度 ≥0.90，不过 → (X)；过门后 QC@20 ≥0.62 → (A)、0.52–0.62 → (B)、<0.52 → (C)；基线 far s0 0.999 / 0.491 / 1.68 s、far s1 0.800 / 0.454 / 4.28 s。
+- 待用户执行：build → train（≈1 h 40）→ eval（≈25 min）→ report。

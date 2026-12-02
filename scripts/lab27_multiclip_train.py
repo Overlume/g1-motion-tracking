@@ -89,6 +89,8 @@ def main() -> int:
   p.add_argument("--seed", type=int, default=0)
   p.add_argument("--run-name", default="lab27-multiclip")
   p.add_argument("--resume", action="store_true", help="从本 run 现有最新 ckpt 续训到 TARGET_ITER")
+  p.add_argument("--root-weight", type=float, default=None,
+                 help="覆盖 rewards.motion_global_root_pos.weight（LAB39 用 1.5 恢复 M4；不传 = mjlab 默认 0.5）")
   args = p.parse_args()
 
   smoke = args.mode == "smoke"
@@ -149,6 +151,10 @@ def main() -> int:
   env_cfg.commands["motion"].motion_file = str(motion_src)
   print("[lab27] motion_file = %s（packed 目录；%s）"
         % (motion_src, ("%d 段 / %d 帧" % (n_clips, total_frames)) if n_clips else "沿用已有目录"))
+
+  if args.root_weight is not None:
+    env_cfg.rewards["motion_global_root_pos"].weight = float(args.root_weight)
+    print("[lab27] rewards.motion_global_root_pos.weight = %.1f（覆盖；默认 0.5）" % args.root_weight)
 
   agent_cfg.logger = "tensorboard"
   agent_cfg.seed = args.seed

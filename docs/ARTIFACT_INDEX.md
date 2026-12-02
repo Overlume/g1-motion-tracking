@@ -445,3 +445,12 @@
 - docs/REPORT.md — §0 新增「交付状态（2026-12-02，D54）」段；§3/§4 第 23 条加单训练 seed 限定；§5 复现命令写实（去 `<ckpt>`/`<bvh>` 占位符、修正 csv_to_npz 参数、加 LAB31 far 与协议口径评估）；§6 加「产物不入库」说明。
 - docs/PLAN.md — 新增「交付收尾」项。
 - docs/DECISIONS.md — D54（LAB38 结果时写入，交付按两 seed 报）。
+
+## 2026-12-02（LAB39 工具与讲义）
+
+- scripts/lab27_multiclip_train.py — 新增 `--root-weight`（默认 None；参数 :92-93、覆盖 :155-157 的 `motion_global_root_pos.weight`）
+- scripts/lab39_protocol.sh — far15 协议回归 build/train/eval/report/status
+- scripts/lab39_report.py — far s0 / far s1 / far15 三臂 + 协议核验 + (A)/(B)/(C)/(X)
+- docs/learning/LAB39-root-weight.md — 讲义（漂移证据、设计、判据、命令、FAQ、完成判定）
+- docs/learning/LAB39-prediction.md — 预测 5 题（参考回答待结果后写）
+- docs/DECISIONS.md — D55：协议漂移与 LAB39 判据

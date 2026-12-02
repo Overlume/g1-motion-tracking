@@ -1037,3 +1037,24 @@ D42 决定 4–5 要求先做多片段联合训练，再谈观测与坐标规范
 1. **交付基线按两 seed 报**：seed 0 = 0.999 / 0.491 / 1.68 s；seed 1 = 0.800 / 0.454 / 4.28 s（6/10 干净 0.999 / 0.594–0.618）。
 2. **不再加第三 seed**：n=2 已足以说明「完成度双峰」，再训 2 h 只改比例、不改结论。
 3. **转交付收尾**：冻结协议不动，只做文档 / 图 / 仓库整理，不再开新实验方向。
+
+## D55 2026-12-02：发现协议漂移 —— LAB27 起多片段臂的 motion_global_root_pos 权重是 0.5，M4 是 1.5；LAB39 恢复 1.5 复测
+
+**发现**（收尾核对 env.yaml，2026-12-02）：
+
+1. M4（runs/20261117-001-m4-w15-finetune/logs/g1_tracking/2026-11-17_09-25-17_m4-w15/params/env.yaml:947）的 `motion_global_root_pos.weight` = **1.5**；LAB31 far 的同一项 = **0.5**（mjlab 默认，repos/mjlab_research/src/mjlab/tasks/tracking/tracking_env_cfg.py:212）。
+2. 两边 env.yaml 的逐行 diff **只有两处**：该权重 1.5→0.5，以及 `motion_file`（单文件 → packed 目录）。已逐一核对 LAB27 / LAB30 / LAB32 / LAB34 / LAB35 / LAB36 / LAB37 / LAB38 的 env.yaml，全部 0.5。
+3. 原因：多片段训练脚本 `scripts/lab27_multiclip_train.py` 从未覆盖该权重（load_env_cfg 后只设 num_envs / motion_file / seed / iterations），于是落在默认 0.5。
+
+**影响**：
+
+1. 文档中约 20 处「其余全同 M4」的声明都少了这一项；凡对 M4 的横向对比（LAB27 / LAB29 / LAB30 / LAB33 的对照行、README 各行「对照 M4」）都混入奖励权重差。
+2. 不受影响（两臂同为 0.5）：near vs far（LAB31）、two vs 3 段（LAB32）、LAB34–LAB37 的内部对照、far seed 0 vs seed 1（LAB38）。
+3. D53 关闭的是「新增精度奖励项」，不覆盖这次恢复原协议值。
+
+**决定**：
+
+1. **协议纪律**：后续任何「同 M4」声明必须逐项核对 env.yaml，不接受只凭脚本默认值。
+2. **LAB39 = 单因素协议回归**：far 的同一份数据 / 3000 iter / 4096 envs / seed 0 / 热启动 / 终止项 / 25 次评估，唯一改动 `motion_global_root_pos.weight` 0.5 → 1.5。预注册判据：门 = w000/w100 完成度 ≥0.95 且 w100 QC@20 ≥0.60、w040 完成度 ≥0.90，不过 → (X)；过门后 QC@20 ≥0.62 → (A)、0.52–0.62 → (B)、<0.52 → (C)。
+3. **结果出来前不改交付基线**：far 两 seed（0.999/0.491、0.800/0.454）仍是交付数字；(A)/(B) 才考虑把 1.5 固定进后续协议并重训交付臂。
+4. **工具**：`scripts/lab27_multiclip_train.py` 新增 `--root-weight`（默认 None，不改变旧 lab 行为）；`scripts/lab39_protocol.sh`、`scripts/lab39_report.py`、`docs/learning/LAB39-root-weight.md`、`LAB39-prediction.md` 已就绪。
