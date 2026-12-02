@@ -414,3 +414,15 @@
 - docs/learning/LAB36-eez-reward.md — 讲义 §7 实测与讲评
 - docs/learning/LAB36-prediction.md — 预测 5 题参考回答（用户未作答 → 不判分）
 - docs/DECISIONS.md — D52：时间平均 vs 瞬时最大，LAB37 = ee-z 权重定标 4.0
+
+## 2026-12-02（LAB37 结果）
+
+- runs/20261202-002-lab37-eez4/ — ee-z 权重 4.0（判定 X）：README（10 节）+ lab37_quality.md|json|png
+- runs/20261202-002-lab37-eez4/arms/eez4/ — ckpt model_52998（sha 707de7c5…）、params/env.yaml（motion_ee_z_l1 weight 4.0）、motion_packed
+- runs/20261202-002-lab37-eez4/eval/eez4/{w040,w000,w100,heldout}/ — 25 个 metrics.csv + summary.json（eval 不入库）
+- scripts/lab37_reward.sh — build/train/eval/report/status（ARM=eez4，EEZ_WEIGHT=4.0）
+- scripts/lab37_report.py — 四臂对照（far / reward / eez / eez4）+ 两个奖励项核验 + (A)/(B)/(C)/(X)
+- outputs/figures/lab37_eez4.png — report 双面板图（REPORT §2.5.31 引用）
+- docs/learning/LAB37-eez4-reward.md — 讲义 §7 实测与讲评
+- docs/learning/LAB37-prediction.md — 预测 5 题参考回答（用户未作答 → 不判分）
+- docs/DECISIONS.md — D53：奖励侧精度路线关门，far 锁定交付基线，LAB38 = far 第二训练 seed
