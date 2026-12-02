@@ -90,7 +90,7 @@ MUJOCO_GL=egl environment/.venv/bin/python scripts/replay_policy.py \
   --motion-file data/processed/fight1_s3_000s_20s.npz \
   --video-length 400 --num-envs 4 --width 960 --height 540 --tag demo4
 
-# 4) 量化评估（协议口径：终止开、整段 20 s；输出 runs/<dir>/summary.json + metrics.csv）
+# 4) 量化评估（协议口径：终止开、整段 20 s；输出 runs/run-dir/summary.json + metrics.csv）
 MUJOCO_GL=egl environment/.venv/bin/python scripts/eval_tracking.py \
   --motion-file data/processed/fight1_s3_000s_20s.npz \
   --seed 101 --max-steps 0 \
