@@ -1,6 +1,6 @@
 # LAB08 — M4 规模训练：300 iter → 3000 iter（weight 1.5 固定）
 
-> 目标读者：你（机械背景、Python 入门）。预计 2 小时（训练 1.7 h，可以挂着去干别的）。
+> 目标读者：机械背景、Python 入门的执行方。预计 2 小时（训练 1.7 h，可以挂着去干别的）。
 > 前置：LAB07 已做完，D16 已定 **M4 用 weight = 1.5、std = 0.3**。
 > 本 LAB 只回答一个问题：**参数选好之后，多训练还能不能继续降低根位置误差？**
 
@@ -28,7 +28,7 @@ LAB07 的结论是「weight 越大位置越准，但边际递减、姿态付钱�
 | 50000 iter（官方） | 4.9 G | 100% | ≈ 28 h |
 
 选 3000 而不是 1000 或 10000：1000 只比 300 多 3 倍，落在 LAB07 已经看到的「边际递减」区间里，区分度不够；
-10000 要 5.7 h，一旦卡住代价太大。3000 是「足够看出趋势、又不至于让你一晚白等」的点。
+10000 要 5.7 h，一旦卡住代价太大。3000 是「足够看出趋势、又不至于白等一晚」的点。
 **这是规模轴，不是调参轴**——训练过程中不许改任何配置。
 
 ## 3. 三个假设与可区分预测
@@ -41,12 +41,12 @@ LAB07 的结论是「weight 越大位置越准，但边际递减、姿态付钱�
 
 三个假设在 root 误差上 H1 与 H2 相反；H3 与 H1 同向但姿态指标相反。所以**必须同时看 root 误差和 R-MPKPE**，只看一个会得出错误结论。
 
-## 4. 先预测（开跑前写进 docs/learning/LAB08-prediction.md）
+## 4. 观察点（四题）
 
 1. 3000 iter 后 root xy 误差中位数会落在多少 cm？给出区间和依据。
 2. R-MPKPE 会变好、持平还是变差？为什么（提示：它是 root 相对量，根位置更准不自动等于姿态更准）。
 3. 训练侧 error_anchor_pos 会从 0.2084 m 降到大约多少？它和评估侧 root 误差不是同一个量，差在哪？
-4. 如果跑完发现 root 误差 24 cm、R-MPKPE 6.1，你的下一个实验是什么？（考决策链，没有标准答案）
+4. 如果跑完发现 root 误差 24 cm、R-MPKPE 6.1，下一个实验是什么？（考决策链，没有标准答案）
 
 ## 5. 操作步骤（约 1.7 h + 10 min）
 
@@ -75,7 +75,7 @@ tail -f /tmp/m4_train.out
 ```
 
 产物落在 runs/YYYYMMDD-NNN-m4-w15-finetune/：command.txt、params.txt、cfg_snapshot.py、diff_A.txt、train.log、gpu_samples.csv、mem_before/after.txt、README.md。
-墙钟用 /proc/uptime 记（D14：WSL2 的 time.time() 会跳，日志里的 Iteration time 会出现负数，别慌）。
+墙钟用 /proc/uptime 记（D14：WSL2 的 time.time() 会跳，日志里的 Iteration time 会出现负数，属正常）。
 
 **训练期间不要做的三件事**：别再开评估（抢显存）、别并发跑别的 bash 重任务（会让迭代时间失真）、别中途改 config（配置快照对不上）。
 
@@ -117,7 +117,7 @@ bash scripts/m4_scale_train.sh report
 - [ ] train.log 最后一行迭代号是 52998。
 - [ ] logs/g1_tracking/ 下有 model_50000/50500/…/52998.pt。
 - [ ] eval 五个种子目录齐全，comparison.md 里两臂都有 5 个种子。
-- [ ] 你能用一句话说明「这次实验证明了 H1/H2/H3 里的哪一个，证据是哪一行数字」。
+- [ ] 能用一句话说明「这次实验证明了 H1/H2/H3 里的哪一个，证据是哪一行数字」。
 
 ## 9. 收尾（无论结论如何）
 
@@ -127,9 +127,9 @@ sha256sum repos/mjlab_research/src/mjlab/tasks/tracking/tracking_env_cfg.py
 # 期望 f756b4d0e76a752a928cf41a6317f1147f8316319d8774c4c3769eb1df8b9a82
 ```
 
-然后把 free -h、nvidia-smi、comparison.md、你的预测文档发我，我做判读并写 runs README 与 D17。
+然后把 free -h、nvidia-smi、comparison.md 一并留档，供判读并写 runs README 与 D17。
 
-## 10. 自测记录（智能体）
+## 10. 自测记录（维护侧）
 
 2026-11-16 自测（`scratch/m4-selftest`，gitignored）：
 
@@ -140,7 +140,7 @@ sha256sum repos/mjlab_research/src/mjlab/tasks/tracking/tracking_env_cfg.py
 - 自测数字本身无意义（40 iter 策略完成度 0.34、root 56 cm），只验证流程。
 - 自测结束后 config 已还原：sha256 = `f756b4d0e76a752a928cf41a6317f1147f8316319d8774c4c3769eb1df8b9a82`。
 
-## 11. 结果（2026-11-17，用户执行）
+## 11. 结果（2026-11-17 实测）
 
 `runs/20261117-001-m4-w15-finetune`（训练，6412 s）+ `runs/20261117-002-m4-eval`（5 种子评估）：
 
@@ -157,12 +157,10 @@ sha256sum repos/mjlab_research/src/mjlab/tasks/tracking/tracking_env_cfg.py
 
 **假设判定：H1 成立（预算确实是瓶颈），H2、H3 否。**
 
-### 预测判分
+### 解读要点
 
-- Q1（约 10 cm）：方向对、幅度保守（实测 3.90，你的“迭代 ×10 → 减半”低估了 2.5 倍）。
-- Q2（R-MPKPE 变差）：错。6.10 → 3.66。300 iter 时代姿态项根本没收敛，加预算让所有项一起变好；“位置吃姿态”只在**已收敛后继续加权**（LAB07 的 w2.5）才出现。
-- Q3（error_anchor_pos → 0.05，且“不清楚两者差在哪”）：数值偏乐观（实测 0.114）；关键在于两者不同口径——训练侧是 3D 范数（含 z）、随机抽帧、含噪声动作与 reset 瞬态；评估侧是单条确定性 rollout 的 xy 误差。详见 `runs/20261117-002-m4-eval/README.md`。
-- Q4：你的前提（“迭代次数不是瓶颈”）被本实验否掉；但排查链合理。
+- **R-MPKPE 与位置误差同向改善**（6.10 → 3.66）：300 iter 时代姿态项根本没收敛，加预算让所有项一起变好；位置吃姿态只在**已收敛后继续加权**（LAB07 的 w2.5）才出现。
+- **训练侧与评估侧口径不同**：`error_anchor_pos` 是 3D 范数（含 z）、随机抽帧、含噪声动作与 reset 瞬态；评估侧是单条确定性 rollout 的 xy 误差，本次实测 0.114 m。详见 `runs/20261117-002-m4-eval/README.md`。
 
 ### 但这里有个转折
 
@@ -176,7 +174,7 @@ sha256sum repos/mjlab_research/src/mjlab/tasks/tracking/tracking_env_cfg.py
 
 所以 3.90 cm 是**这个片段的专家**成绩，不是“会跟踪”。按 D17：引用时必须标注 in-distribution，M5 必须写成“对特化策略的扰动”。
 
-### 你该带走的三个概念
+### 三个概念
 
 1. **in-distribution vs held-out**：训练集上的好成绩可能只是记忆；判定方法是换一个没训过的片段/窗口。
 2. **reset 频繁 = 指标失效**：一段 rollout 里机器人每 0.3 s 被重置一次，root 误差自然小，此时只看完成度与存活时间。

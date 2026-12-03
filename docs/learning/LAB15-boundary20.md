@@ -32,12 +32,12 @@ cd /home/overlume/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
 bash scripts/lab15_boundary20.sh run
 ```
 
-跑之前先写 `docs/learning/LAB15-prediction.md`（5 道题）。跑完 `bash scripts/lab15_boundary20.sh show` 看统计表；
+跑完 `bash scripts/lab15_boundary20.sh show` 看统计表；
 图在 `outputs/figures/lab15_boundary20.png`。
 
 **期间不要跑别的 GPU 任务**：显存够，但两个进程抢 SM 会让每次评估变慢，还可能让"跑多久"这件事混进不确定性。
 
-## 2. 读数顺序（照着做，别跳）
+## 2. 读数顺序（按顺序）
 
 1. **先看 N 列**：`boundary20.md` 每格 N 必须都是 20。缺一个就停下来看 `<cell>/seedNNN/eval.log`，不要拿 19 个种子下结论。
 2. **再看 101–105 子集**：这 5 个种子 LAB12/LAB13b 已经跑过，结果应是 `nx_j60` = 1/5、`ny_j60` = 4/5、两个 80 档 = 5/5。
@@ -61,7 +61,7 @@ bash scripts/lab15_boundary20.sh run
 - 若 80 档出现恢复（哪怕 1 次）：把「5/5 全倒从 80 N·s 起」改成「80 N·s 时 20 次里倒 k 次」，并在 REPORT 里补一条限定（D25 第 3 条）。
 - 若 60 档两向 CP 区间**不重叠**且 Fisher p < 0.05：可以正式写「−y 在 60 N·s 下比 −x 更脆」，并给出两端点估计。
 - 若两者都重叠、p 也大：结论保持"点估计 −y 更低"，把"更脆"降级为"可能更脆，20 种子未分辨"。
-- README 结果表的"扰动"行、REPORT §2.5.4 的表和图都要按新数字同步（我会做）。
+- README 结果表的"扰动"行、REPORT §2.5.4 的表和图都要按新数字同步。
 
 ## 5. 五个常见坑
 

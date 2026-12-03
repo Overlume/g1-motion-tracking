@@ -37,7 +37,7 @@
 
 ### 0.4 为什么不调权重、不改别的
 
-D51 已预注册两项都是 weight 1.0；这一格是**单因素、可判分**的「对齐」验证：mean 项和 max 项各 1.0，谁也不要压过谁。若仍 (C)，下一枪才讨论「只罚超预算的 hinge」「max 项放大」「逐肢体分权」等形状问题。
+D51 已预注册两项都是 weight 1.0；这一格是**单因素、可判定**的「对齐」验证：mean 项和 max 项各 1.0，谁也不要压过谁。若仍 (C)，下一枪才讨论「只罚超预算的 hinge」「max 项放大」「逐肢体分权」等形状问题。
 
 ## 1 预注册判据（先写死，跑完不许改）
 
@@ -105,25 +105,25 @@ bash scripts/lab36_reward.sh eval
 bash scripts/lab36_reward.sh report
 ```
 
-预期：先打印 **奖励项核验：PASS — motion_mpkpe_l1 weight 1.0 / scale_cm 20.0；motion_ee_z_l1 weight 1.0 / scale_m 0.25；terminations 无 error_budget**（FAIL 就别判分），再打印三臂主表（far / reward / eez）、训练窗 / held-out 表、逐种子 QC@20 表与判定 `(A)/(B)/(C)/(X)`；产物 `$LAB36_RUN/lab36_quality.md|json|png`。
+预期：先打印 **奖励项核验：PASS — motion_mpkpe_l1 weight 1.0 / scale_cm 20.0；motion_ee_z_l1 weight 1.0 / scale_m 0.25；terminations 无 error_budget**（FAIL 就别判定），再打印三臂主表（far / reward / eez）、训练窗 / held-out 表、逐种子 QC@20 表与判定 `(A)/(B)/(C)/(X)`；产物 `$LAB36_RUN/lab36_quality.md|json|png`。
 
-### 2.6 填 README 并交回（5 min）
+### 2.6 填 README 与归档（5 min）
 
-把 `$LAB36_RUN/lab36_quality.md` 的 **§1 主表 + §4 判定**贴进 `$LAB36_RUN/README.md` 的 §4/§5，§5 写一句你的读法（例如「进程在 19.9 s 不再被砍，QC 仍高于 far」）。然后把 `report` 的完整终端输出贴回给我（含奖励核验那行）。
+把 `$LAB36_RUN/lab36_quality.md` 的 **§1 主表 + §4 判定**贴进 `$LAB36_RUN/README.md` 的 §4/§5，§5 写一句读法（例如「进程在 19.9 s 不再被砍，QC 仍高于 far」）。`report` 的完整终端输出归档到 §7（含奖励核验那行）。
 
 ## 3 每步自检（出问题先查这张表）
 
 | 步骤 | 必看 | 不对就停 |
 |---|---|---|
-| 2.1 | `git status` 为空、`$LAB36_RUN` 打对 | 有未提交改动：先问，不要 `git checkout` |
-| 2.2 | 5 个数据 sha + 热启动 sha + 两项奖励行 | `缺数据` / `缺热启动`：不要自己重跑 LAB27，先报告 |
+| 2.1 | `git status` 为空、`$LAB36_RUN` 打对 | 有未提交改动：先暂停核对，不要 `git checkout` |
+| 2.2 | 5 个数据 sha + 热启动 sha + 两项奖励行 | `缺数据` / `缺热启动`：先停下报告，不要重跑 LAB27 |
 | 2.3 | `[lab36] 奖励项` 里两个都在、`终止项` 无 `error_budget` | 少一项或出现 error_budget：立刻停，别等 1 h 35 |
 | 2.3 | `Episode_Reward/motion_ee_z_l1` 有值且为负 | 没值 = 没挂上（跑错脚本或旧 env.yaml 残留） |
 | 2.4 | ckpt = `model_52998.pt`、25 个目录 | 只到 52997 / 少目录：再跑一次 eval |
 | 2.5 | `奖励项核验：PASS`、末段存活明显 > 4.94 s | FAIL / 仍 4.9 s：先看 env.yaml，别手改 |
 | 2.5 | `lab36_quality.md` 有 §1 主表与 §4 判定 | 没有：看终端报错，别手改 json |
 
-## 4 判分规则（我判分时按这个顺序）
+## 4 判定规则（按此顺序）
 
 1. 核协议：`env.yaml` 同时含 `motion_mpkpe_l1`（1.0 / scale_cm 20.0）与 `motion_ee_z_l1`（1.0 / scale_m 0.25）、`terminations` 与 far 相同、`motion_file` 指向 3 段 packed、3000 iter × 4096 envs × seed 0、热启动 sha、ckpt sha。
 2. 核自检门（w000 / w100 完成度 ≥ 0.95，且 w100 QC@20 ≥ 0.60）：不过就是 (X)，不进入 (A)/(B)/(C)。
@@ -132,22 +132,22 @@ bash scripts/lab36_reward.sh report
 
 ## 5 常见问题排查
 
-- **训练启动报 `IndexError: list index out of range` 或 `KeyError`**：`ee_z_max_l1` 用 `cmd.cfg.body_names.index(...)` 找四个末端；若任务配置换了 body 列表会炸。在本机应是 G1 tracking 任务，不该出现；出现就把完整 traceback 贴回。
+- **训练启动报 `IndexError: list index out of range` 或 `KeyError`**：`ee_z_max_l1` 用 `cmd.cfg.body_names.index(...)` 找四个末端；若任务配置换了 body 列表会炸。在本机应是 G1 tracking 任务，不该出现；出现时记录完整 traceback。
 - **`Episode_Reward/motion_ee_z_l1` 一直是 0**：说明 max |z 误差| 一直是 0（不可能）或奖励项没进统计；先查 `[lab36] 奖励项` 那行与 `env.yaml`。
 - **训练比 1 h 35 慢很多**：`nvidia-smi` 看是否有别的任务；4096 envs 单 iter >3 s 即异常。
 - **eval 报 `ee_body_pos` 终止**：正常，与 far 相同的既有终止项；看 `summary.json` 的完成度与 report 主表对不对得上。
 - **report 说「本臂还没有 w040 rollout」**：eval 没跑或 `LAB36_RUN` 指错目录；`ls $LAB36_RUN/eval/eez/w040` 应有 seed101–110。
-- **report 的三臂表里 reward 列全空**：LAB35 的 `eval/reward` 不在（被清理过）；只影响对照，不影响本格判分，但要在报告里注明。
+- **report 的三臂表里 reward 列全空**：LAB35 的 `eval/reward` 不在（被清理过）；只影响对照，不影响本格判定，但要在报告里注明。
 
 ## 6 五个坑（这一格最容易踩的）
 
 1. **跑成 LAB35 的脚本**（`lab35_reward.sh`）：只挂 mpkpe 项，等于重跑上一格，白花 1 h 35。只跑 `scripts/lab36_reward.sh`。
-2. **中途调两个权重**：D51 预注册都是 1.0；调了就不叫单因素，判分作废。
+2. **中途调两个权重**：D51 预注册都是 1.0；调了就不叫单因素，判定作废。
 3. **只看完成度、不看 QC@20**：完成度回来但 QC@20 掉到 0.49 以下 = max 项把行为拉保守，那是 (B) 不是 (A)。
 4. **把 `Episode_Reward/motion_ee_z_l1` 当主尺**：它只是逐 env、每步、乘了权重的奖励；主尺永远是完成度 / QC@20 / TTFB@20 / MPKPE / root。
 5. **跨天重跑换了 RUN 名**：eval 全部重跑（多 20 min）且文档对不上。别换。
 
-## 7 实测（2026-12-02 跑完，判定 C）
+## 7 实测（2026-12-02，判定 C）
 
 | 指标（w040 × 101–110） | far 基线 | LAB35 reward | **LAB36 eez** |
 |---|---|---|---|
@@ -162,7 +162,7 @@ bash scripts/lab36_reward.sh report
 
 逐种子配对：eez − reward **+0.014**（8/10 为正）、eez − far **−0.307**（0/10）。判定 **(C)**：完成度 0.300 落在 0.30–0.90。
 
-### 7.1 讲评：为什么是 (C)（四条）
+### 7.1 分析：为什么是 (C)（四条）
 
 1. **奖励起作用了，但只在「平均」上**。关掉 ee 终止跑 8 s（`scripts/lab36_diag_zspike.py`，3 臂 × 种子 101–103）：eez 的均值 max|z| 0.107–0.130 → **0.090–0.098**（−25%），首次越界 4.62–4.70 s → **5.68–6.00 s**；于是完成度 +0.037、末段存活 +0.92 s。
 2. **越界是尖峰，不是漂移**：峰值 0.33–0.39 m（reward 0.41–0.68、far 0.148–0.155），只看 1–2 帧；越界后立刻 reset（seed101 reset_steps [297, 597, 897]、全是 `ee_body_pos`、0 跌倒）。尖峰压在参考最快帧 frame 291（t=5.82 s、13.67 rad/s）。
@@ -179,7 +179,6 @@ bash scripts/lab36_reward.sh report
 1. `$LAB36_RUN/lab36_quality.md` 有 §1 主表（far / reward / eez 三行）、§2 训练窗 / held-out、§3 逐种子、§4 判定（标签 + 一句理由）。
 2. `report` 首行奖励核验是 **PASS**（两个奖励项与终止项都对）。
 3. `$LAB36_RUN/README.md` 的 §4/§5 已贴主表与判定。
-4. 你把 `report` 的完整输出贴回给我，并回答预测题（`docs/learning/LAB36-prediction.md`）。
-5. 没有手改 `lab36_quality.json` / `metrics.csv` / `env.yaml`。
+4. 没有手改 `lab36_quality.json` / `metrics.csv` / `env.yaml`。
 
-五项齐了才算跑完；我按 §4 判分、出 D52、同步八处文档并 push。
+四项齐了才算跑完；判定按 §4 出 D52，并同步八处文档。

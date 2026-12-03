@@ -36,7 +36,7 @@ LAB20 的权重若更抗推，这两个数应该下降；若没变，就写「�
 ### 0.4 成本
 
 2 格 × 20 种子 × 3 遍 = **120 次评估**，单次约 35–45 s，合计 **70–90 min**。
-脚本自己判分、算翻转率、画图，并生成与 M4 的对比表——你只需要跑一条命令、然后读三份产物。
+脚本自己判分、算翻转率、画图，并生成与 M4 的对比表——只需跑一条命令、然后读三份产物。
 
 ## 1. 协议（必须与 LAB15/LAB16 一致，只有 ckpt 不同）
 
@@ -54,7 +54,7 @@ LAB20 的权重若更抗推，这两个数应该下降；若没变，就写「�
 
 脚本已把上面全部写死，并会**校验 sha256**：不是这个 ckpt 就直接报错退出。
 
-## 2. 七个步骤
+## 2. 六个步骤
 
 ### 步骤 0：开工前核对（2 分钟）
 
@@ -69,12 +69,7 @@ sha256sum runs/20261121-003-lab20-dr/logs/g1_tracking/2026-11-21_19-27-09_lab20-
 期望 sha 以 **e3747012** 开头、**25b287** 结尾。**不要**用 pretrained/ 里的副本（那是 M4 权重，
 sha 以 f1bc404f 开头）——挂错 ckpt 实验就白跑了。
 
-### 步骤 1：先写预测（5 分钟）
-
-打开 `docs/learning/LAB20b-prediction.md`，把 5 道题的答案写在每题下方。写预测是为了防止
-「跑完看到数字再编解释」；判分时参考回答会写在你答案下面（AGENTS 规则）。
-
-### 步骤 2：建 run 目录 + README 骨架（3 分钟）
+### 步骤 1：建 run 目录 + README 骨架（3 分钟）
 
 ```bash
 cd ~/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
@@ -102,7 +97,7 @@ ls runs/*.md runs/*.json 2>/dev/null    # 期望：没有任何输出
 
 `20261122-001` 这个编号若已被占用，顺延到 `-002`。
 
-### 步骤 3：跑三遍（70–90 分钟）
+### 步骤 2：跑三遍（70–90 分钟）
 
 ```bash
 cd ~/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
@@ -114,7 +109,7 @@ LAB20B_RUN_DIR="$RUN" bash scripts/lab20b_perturb.sh run 2>&1 | tee "$RUN/run.lo
 的同一套评估）；③ 逐遍判分；④ 合并翻转率（`fliprate.md` / `fliprate.json` + 图
 `outputs/figures/lab20b_robust.png`）并生成与 M4 的对比 `vs_m4.md`。
 
-跑的过程中你会看到 `== 第 N/3 遍` 与 `[i/40] nx_j60 seed 101 force=-300,0,0`。
+跑的过程中会看到 `== 第 N/3 遍` 与 `[i/40] nx_j60 seed 101 force=-300,0,0`。
 **不要关窗口**（关掉会杀掉评估进程）。要走开就开 tmux：
 
 ```bash
@@ -122,7 +117,7 @@ tmux new -s lab20b
 # 里面跑上面那条命令；Ctrl-b d 跳出；回来 tmux attach -t lab20b
 ```
 
-### 步骤 4：看产物是否齐（2 分钟）
+### 步骤 3：看产物是否齐（2 分钟）
 
 ```bash
 RUN=runs/20261122-001-lab20b-perturb
@@ -133,7 +128,7 @@ ls "$RUN"/rep*/recovery.json "$RUN"/fliprate.* "$RUN"/vs_m4.md outputs/figures/l
 期望：`params.txt` 里 sha256 是 e3747012…25b287、cells 是 `nx_j60 ny_j60`、seeds 是 101–120、
 reps 是 3；三个 `recovery.json` 都在。
 
-### 步骤 5：按这个顺序读数（10 分钟）
+### 步骤 4：按这个顺序读数（10 分钟）
 
 1. `params.txt` 的 sha 与 seeds——先确认「实验是它自己」。
 2. `fliprate.md` 的「每格 x 每遍」表——三遍 k 分别是多少。
@@ -142,20 +137,20 @@ reps 是 3；三个 `recovery.json` 都在。
 5. `vs_m4.md` 的「逐种子配对变化」——谁从不倒变倒、谁反过来（最硬的证据：同种子、只换权重）。
 6. 图 `outputs/figures/lab20b_robust.png`——竖条纹就是翻转的种子。
 
-### 步骤 6：同步八处文档（20 分钟）
+### 步骤 5：同步八处文档（20 分钟）
 
 按 AGENTS.md「交接与文档同步」，一个都不能漏：
 
 1. `runs/20261122-001-lab20b-perturb/README.md`：把「结果/下一步」填全（逐遍 k、翻转、p、配对）。
 2. `docs/REPORT.md`：在「## 3. 关键发现」之前插入 `### 2.5.13` 小节。
 3. `docs/DECISIONS.md`：末尾加 `## D35`（决定：DR 加强在抗推上有没有收益、以后 DR 怎么选）。
-4. `docs/STATE.md`：头部「最后更新」与「当前阶段」、末尾新节「LAB20b 结果…当前事实以此为准」。
+4. `docs/STATE.md`：头部日期与当前阶段字段、末尾新节「LAB20b 结果…当前事实以此为准」。
 5. `docs/PLAN.md`：找到 LAB20b 那一条，改成 `[x]` 并写一句实测。
 6. `docs/ARTIFACT_INDEX.md`：新节 `## 2026-11-22（LAB20b 抗推对比）`。
 7. `README.md`：结果表在「训练期 DR」行下面加一行「DR 抗推对比」。
 8. `docs/learning/LAB20b-robust.md` 的 §7：填实测（表 + 结论句 + 与 M4 的对照）。
 
-### 步骤 7：提交并推送（5 分钟）
+### 步骤 6：提交并推送（5 分钟）
 
 ```bash
 cd ~/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
@@ -209,7 +204,7 @@ GIT_TERMINAL_PROMPT=0 git -c 'credential.helper=!"/mnt/c/Program Files/Git/mingw
 | 两格翻转 ≥3/20 | 判定层不稳 | 按 D28 写区间，k 只给中位与极差 |
 | 两向都不变 | DR 加强既不换泛化也不换抗推 | 结论：本强度 DR 无收益；未来 DR 先做单档消融（D34） |
 
-## 7. 结果（2026-11-22 11:22 填）
+## 7. 结果（2026-11-22 实测）
 
 运行：`runs/20261122-001-lab20b-perturb`，120 次评估 **1 h 13 min 31 s**（约 36.8 s/次），run 目录 13 MB；
 ckpt sha `e3747012…25b287` 与 `params.txt` 一致。
@@ -232,5 +227,4 @@ ckpt sha `e3747012…25b287` 与 `params.txt` 一致。
 结论（D35）：DR 加强买到的是「被打不倒地但大幅退让」，只在 -x 有效；**「k=0」不等于「没被推倒」**，
 引用必须同时给「倒地数」与「扰动后 root 误差」。
 
-判分：**2.5/8 ≈ 1.6/5**（参考回答见 `LAB20b-prediction.md`）。下一课：DR 单档消融（先声明优化目标：
-不倒地 vs 不丢跟踪）或 LAB21（观测加世界系根位置/速度）。
+- 下一课：DR 单档消融（先声明优化目标：不倒地 vs 不丢跟踪）或 LAB21（观测加世界系根位置/速度）。

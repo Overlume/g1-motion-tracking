@@ -70,11 +70,7 @@ ls -l data/processed/*.npz
 - scratch/model_49999.pt 的 sha 以 **f1bc404f** 开头、**f22319** 结尾。
 - data/processed 里有 fight1_s3_000s_20s.npz、fight1_s3_120s_20s.npz、fight1_s2_134s_20s.npz、lafan_dance1_subject1.npz（6574 帧）。
 
-### 步骤 1：先写预测（5 分钟，别跳过）
-
-打开 `docs/learning/LAB27-prediction.md`，把 5 道题的答案写在每题下面。**先写再看结果**，否则读数时会不自觉地事后解释。
-
-### 步骤 2：建 run 目录 + README 骨架
+### 步骤 1：建 run 目录 + README 骨架
 
 ```bash
 RUN=runs/20261125-004-lab27-multiclip
@@ -99,9 +95,9 @@ ls "$RUN"
 ls runs/*.md runs/*.json 2>/dev/null
 ```
 
-必须**没有输出**（说明你没把文件写到 runs 根目录）。
+必须**没有输出**（说明没有文件被写到 runs 根目录）。
 
-### 步骤 3：Part A —— 新片段地面校正（1 分钟）
+### 步骤 2：Part A —— 新片段地面校正（1 分钟）
 
 ```bash
 environment/.venv/bin/python scripts/lab27_ground_fix.py \
@@ -122,7 +118,7 @@ environment/.venv/bin/python scripts/lab27_ground_fix.py \
 
 自检：两次都必须是 PASS（阈值 20/20）。如果 FAIL，把 after 那两个数记下来，先别训练。
 
-### 步骤 4：Part B —— 多片段训练（1 h 45）
+### 步骤 3：Part B —— 多片段训练（1 h 45）
 
 ```bash
 environment/.venv/bin/python -u scripts/lab27_multiclip_train.py \
@@ -159,7 +155,7 @@ cat "$RUN"/motion_packed/motion_ends.npy > /dev/null && \
 
 ⚠ 评估时**不要用 `pretrained/` 目录里的副本**（那是热启动权重，2026-11-22 在 LAB20 踩过这个坑）。评估脚本已经用 `grep -v "/pretrained/"` 排除。
 
-### 步骤 5：Part C —— 评估（≈50 min）
+### 步骤 4：Part C —— 评估（≈50 min）
 
 ```bash
 bash scripts/lab27_eval.sh run
@@ -168,7 +164,7 @@ bash scripts/lab27_eval.sh run
 - 80 次评估，逐条打印 `p w seed`；中断后重跑会自动跳过已有 summary.json。
 - 时间参考：单次 ≈37 s（LAB21 实测 37.6 s），80 次 ≈50 min。
 
-### 步骤 6：出表 + 读数
+### 步骤 5：出表 + 读数
 
 ```bash
 cat "$RUN/eval_summary.md"
@@ -182,9 +178,9 @@ cat "$RUN/eval_summary.md"
 4. **train（S3 0 s）**：必须还是 0.999；掉了说明训崩了。
 5. 存活帧数面板：完成度 0.1 对应的存活只有 100 帧（2 s），别把它读成「能跑 20 s」。
 
-### 步骤 7：填 README + 提交
+### 步骤 6：填 README + 提交
 
-把步骤 6 的表贴进 `$RUN/README.md` 的「结果」节，写 3–5 条判读（属于 (A)/(B)/(C) 哪一种，证据是哪两个数），然后：
+把步骤 5 的表贴进 `$RUN/README.md` 的「结果」节，写 3–5 条判读（属于 (A)/(B)/(C) 哪一种，证据是哪两个数），然后：
 
 ```bash
 sha256sum data/processed/dance1_000s_20s_gfix.npz data/processed/dance1_060s_20s_gfix.npz
@@ -195,13 +191,10 @@ sha256sum data/processed/dance1_000s_20s_gfix.npz data/processed/dance1_060s_20s
 然后提交文档：
 
 ```bash
-git add docs/learning/LAB27-prediction.md
 git add runs/20261125-004-lab27-multiclip/README.md
 git add runs/20261125-004-lab27-multiclip/eval_summary.md runs/20261125-004-lab27-multiclip/eval_summary.json
 git commit -m "feat(lab27): 多片段联合训练——S3 0 s + dance1 0 s，测 held-out 是否松动"
 ```
-
-（文档全局同步与 push 我收尾时来做，你不用管 REPORT/DECISIONS/STATE。）
 
 ## 3. 「做完了」的判定（8 条）
 
@@ -222,7 +215,7 @@ git commit -m "feat(lab27): 多片段联合训练——S3 0 s + dance1 0 s，测
 | 自检 `ls runs/*.md runs/*.json` 输出了 `runs/README.md` | 不是本 lab 产生的：它是 2026-11-20 LAB17 那次「RUN 写成 runs」误写留下的空模板（2026-11-25 已删除）。删掉即可（`rm runs/README.md`）；runs/ 根目录平时不该有任何文件，有输出就说明有人写错了位置 |
 | 报「motion joints [...] are not the robot's [...]」 | npz 的 joint_names 顺序不对（多半是自己切片段时改过），重新用 lab27_ground_fix.py 生成 |
 | 训练很慢 / iteration time 为负 | resume 后 Iteration time 可能是负的（LAB20 记录过），看 Time elapsed / ETA |
-| 评估报缺数据 dance1_060s_20s_gfix.npz | 步骤 3 的第二条没跑 |
+| 评估报缺数据 dance1_060s_20s_gfix.npz | 步骤 2 的第二条没跑 |
 | 评估跑到一半断了 | 重跑 `bash scripts/lab27_eval.sh run`，已完成的会跳过 |
 | 表里 M4 held-out 不是 0.100 | 评估口径跑偏了（ckpt 选错 / 窗口错），先 `jq .checkpoint` 对一下是不是 M4 的 model_52998.pt |
 | dance 窗口 M4 很低（≈0.17） | 正常：dance1 是没训过的动作，M4 只能撑 3.4 s |
@@ -230,7 +223,7 @@ git commit -m "feat(lab27): 多片段联合训练——S3 0 s + dance1 0 s，测
 ## 5. 五个坑
 
 1. **RUN 留成 `runs`**：所有产物会直接躺进 runs 根目录，和历史 run 混在一起（2026-11-20 踩过）。跑完先 `ls runs/*.md` 自检。
-2. **尖括号占位**：讲义里所有 `<...>` 都要换成你的真实值，否则 `<` 会被 bash 当重定向，变量变空。
+2. **尖括号占位**：讲义里所有 `<...>` 都要换成实际值，否则 `<` 会被 bash 当重定向，变量变空。
 3. **用 pretrained/ 里的权重做评估**：那是热启动副本，不是训练产物，会得到「官方权重」的成绩（LAB20 踩过，差点把结论写反）。
 4. **只看完成度不看存活帧**：0.100 的完成度对应存活 100 帧（2 s）。完成度涨 0.05 只多活 0.5 s，别写成「能跟住了」。
 5. **把 (B) 当 (A)**：dance 窗口涨不等于泛化，它只是同一段动作的另一窗口。判 (A) 只看 held-out 与 unseen。
@@ -244,7 +237,7 @@ git commit -m "feat(lab27): 多片段联合训练——S3 0 s + dance1 0 s，测
 
 ## 7. 结果（2026-11-26 落盘，runs/20261125-004-lab27-multiclip）
 
-训练 2026-11-25 18:15:01 → 19:58:48 = **1 h 43 min 47 s**（单段无续训）；ckpt model_52998.pt sha **8745f96e**…**125dac**；motion_ends = [999 1999]；评估 80 次。地面校正两次都 PASS（32.9 → 3.5 mm、9.9 → 5.9 mm）。
+训练 2026-11-25，墙钟 **1 h 43 min 47 s**（单段无续训）；ckpt model_52998.pt sha **8745f96e**…**125dac**；motion_ends = [999 1999]；评估 80 次。地面校正两次都 PASS（32.9 → 3.5 mm、9.9 → 5.9 mm）。
 
 | 窗口 | M4（单片段） | LAB27（双片段） | 差 | 存活帧 |
 |---|---|---|---|---|

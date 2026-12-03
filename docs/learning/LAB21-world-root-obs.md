@@ -1,6 +1,6 @@
 # LAB21 讲义：把「世界系根位置 / 速度」加进 actor 观测（P7）
 
-> 位置：docs/learning/LAB21-world-root-obs.md　｜　预测：docs/learning/LAB21-prediction.md
+> 位置：docs/learning/LAB21-world-root-obs.md
 > 脚本：scripts/lab21_obs_train.py（训练）、scripts/lab21_eval.sh（评估）、scripts/lab21_report.py（出表）、scripts/obs_world.py（观测项定义）
 > 一句话：**只改 actor 的输入（+6 维绝对位姿），其余口径与 M4 完全一致，看 held-out 完成度动不动。**
 
@@ -47,8 +47,8 @@ LAB20 把训练期 DR 加强后，held-out 反而掉到 **0.018**（≈官方同
 这类输入有个盲点：如果机器人和参考**一起**平移/旋转，相对误差可以一直是 0，但世界坐标已经飘了。
 追加绝对位姿后，策略理论上能区分两件事：
 
-- 「我已经被推离了轨迹」（相对误差会变大，本来就能看到）；
-- 「我还在相对误差阈值内，但绝对位置已经偏了 N 米」（新增信息）。
+- 机器人已被推离轨迹（相对误差会变大，本来就能看到）；
+- 机器人仍在相对误差阈值内，但绝对位置已经偏了 N 米（这是新增信息）。
 
 反面假设（必须写出来，否则这个 lab 就是在给自己找证据）：
 **这个信息也可能是冗余的**——绝对位置 ≈ 参考绝对位置 + 相对误差，而参考绝对位置完全由 command 决定，
@@ -91,7 +91,7 @@ command 已经进了观测。若真如此，结果会是「无显著变化」，
 
 ---
 
-## 2 七步（照着做，命令可直接粘贴）
+## 2 六步（按顺序执行，命令可直接粘贴）
 
 ### 步骤 0：开工核对（≈2 min）
 
@@ -104,12 +104,7 @@ sha256sum scratch/model_49999.pt data/processed/fight1_s3_000s_20s.npz
 
 预期：工作树干净；GPU 是 RTX 3060 Laptop（6 GB），显存占用 < 1 GB；两个 sha 与 §1 对得上（前 8 / 后 6 即可）。
 
-### 步骤 1：先写预测（≈5 min，不要跳过）
-
-打开 docs/learning/LAB21-prediction.md，把 5 道题的答案写在每题下面的「我的答案」行。
-**必须在下一条命令之前写完**——这是本项目所有 lab 的规矩（先预测，再看数）。
-
-### 步骤 2：建 run 目录 + README 骨架（≈1 min）
+### 步骤 1：建 run 目录 + README 骨架（≈1 min）
 
 ```bash
 RUN=runs/20261125-003-lab21-world-obs
@@ -129,7 +124,7 @@ ls "$RUN"
 
 预期：目录里只有一个 README.md。
 
-### 步骤 3：训练（≈1 h 35 min，可中断续训）
+### 步骤 2：训练（≈1 h 35 min，可中断续训）
 
 ```bash
 cd ~/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
@@ -149,13 +144,13 @@ grep -c "160 -> 166" "$RUN"/train.log
 
 预期：第一条输出 **1**（env.yaml 里确实写入了新观测项）；第二条输出 **1**（日志里有「actor 第一层 160 -> 166」）。
 
-**中断了怎么办**：直接重跑步骤 3 的同一条命令。脚本会找本 run 最新的 model_*.pt，
+**中断了怎么办**：直接重跑步骤 2 的同一条命令。脚本会找本 run 最新的 model_*.pt，
 自动算「还差多少 iter」并续训到 52998；已经到 52998 时只打印「无需再训」并退出。
 
 预期结束：$RUN/logs/g1_tracking/<日期>_lab21-world-obs/ 下有 model_52998.pt，
 train.log 末尾是 Total time 收尾行（resume 之后 Iteration time 可能显示负数，看 Total time）。
 
-### 步骤 4：评估（≈20 min）
+### 步骤 3：评估（≈20 min）
 
 ```bash
 cd ~/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
@@ -168,7 +163,7 @@ LAB21_RUN=runs/20261125-003-lab21-world-obs bash scripts/lab21_eval.sh run 2>&1 
 预期：日志末尾有一行「评估墙钟（/proc/uptime）≈1200 s」，并生成
 runs/20261125-003-lab21-world-obs/lab21_obs.md、lab21_obs.json、outputs/figures/lab21_obs.png。
 
-### 步骤 5：按顺序读数（≈10 min）
+### 步骤 4：按顺序读数（≈10 min）
 
 1. **先看 lab21_obs.md 的「逐窗口配对差」表**——held-out 那一行的「完成度 Δ 均值」与「好/差 种子数」。
 2. 再回头看「策略 n 完成度」表里的 train 行：**train 掉了没有**（掉 ≥0.05 说明新输入干扰专精）。
@@ -176,7 +171,7 @@ runs/20261125-003-lab21-world-obs/lab21_obs.md、lab21_obs.json、outputs/figure
 4. 最后看 unseen：动没动。
 5. 按 §0.5 的 A/B/C 三支给一个判定，写在 run README 的「结果」行。
 
-### 步骤 6：同步八处文档（≈20 min）
+### 步骤 5：同步七处文档（≈20 min）
 
 1. runs/20261125-003-lab21-world-obs/README.md（填全，参考 LAB22 / LAB26 的 README 结构）
 2. docs/REPORT.md：新增 §2.5.20（表 + 判读 + 图），§3 关键发现补一条，§4 局限补一条
@@ -185,9 +180,8 @@ runs/20261125-003-lab21-world-obs/lab21_obs.md、lab21_obs.json、outputs/figure
 5. docs/PLAN.md：LAB21 行标 [x] 并写实测
 6. docs/ARTIFACT_INDEX.md：插「## 2026-11-25（LAB21 世界系根位姿观测）」
 7. README.md 结果表：新增一行「观测改造（LAB21）」
-8. 本讲义 §7 + docs/learning/LAB21-prediction.md 的判分与参考回答
 
-### 步骤 7：提交并 push（≈2 min）
+### 步骤 6：提交并 push（≈2 min）
 
 ```bash
 cd ~/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
@@ -201,16 +195,15 @@ bash scripts/lab21_push.sh
 
 ---
 
-## 3 通过判定（八条，全部满足才算这个 lab 做完了）
+## 3 通过判定（七条，全部满足才算这个 lab 做完了）
 
 1. 开工时 git status 干净；nvidia-smi 显示 6 GB 的 3060 Laptop。
-2. 步骤 1 的预测**在训练开始前**已写进 LAB21-prediction.md。
-3. env.yaml 里能看到 root_pos_w / root_vel_w 两项，且日志有「actor 第一层 160 -> 166」。
-4. 训练到 **model_52998.pt**，且 train.log 里没有 NaN / 崩溃。
-5. 评估产生 **30 个** summary.json（3 窗口 × 10 种子），没有失败重试痕迹。
-6. lab21_obs.md 的配对差表里三个窗口都有数（不是「数据不足」）。
-7. run README 的「结果」行写了 **判定属于 A / B / C 哪一支**，并给了 Δ 与好/差种子数。
-8. 八处文档 + 讲义 §7 + 预测判分都更新，且有 commit 与 push（git log --oneline -1 能看到）。
+2. env.yaml 里能看到 root_pos_w / root_vel_w 两项，且日志有「actor 第一层 160 -> 166」。
+3. 训练到 **model_52998.pt**，且 train.log 里没有 NaN / 崩溃。
+4. 评估产生 **30 个** summary.json（3 窗口 × 10 种子），没有失败重试痕迹。
+5. lab21_obs.md 的配对差表里三个窗口都有数（不是「数据不足」）。
+6. run README 的「结果」行写了 **判定属于 A / B / C 哪一支**，并给了 Δ 与好/差种子数。
+7. 七处文档 + 讲义 §7 都更新，且有 commit 与 push（git log --oneline -1 能看到）。
 
 ---
 
@@ -279,10 +272,6 @@ bash scripts/lab21_push.sh
 
 **C（假设被否）**，但要按 §6 的措辞写：不是「观测无用」，而是「原始绝对坐标 + 单片段 + 未预热归一化」三者叠加没测出东西。
 
-### 7.5 预测判分
-
-4.5/8 ≈ 2.8/5（Q1 2/2、Q2 0/2、Q3 0.5/1、Q4 1/2、Q5 1/1）。参考回答见 `docs/learning/LAB21-prediction.md`。
-
-### 7.6 下一步
+### 7.5 下一步
 
 数据侧扩容（多片段训练）优先于继续改观测；若仍要做「绝对位姿」，必须同时满足 D42 决定 4 的三条。

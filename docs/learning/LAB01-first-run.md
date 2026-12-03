@@ -1,8 +1,8 @@
-# LAB 01 — 你自己从终端跑通一次策略回放
+# LAB 01 — 从终端跑通一次策略回放
 
-预计 30–40 分钟。目标不是"看结果"，而是让你的手在键盘上完成：进入环境 → 跑通 → 采样显存 → 改参数 → 读代码 → 读出指标。
+预计 30–40 分钟。目标不是"看结果"，而是走完一遍操作链路：进入环境 → 跑通 → 采样显存 → 改参数 → 读代码 → 读出指标。
 
-规则：遇到报错**不要自己乱改**，把完整报错贴给我；每一步的"你应该看到"就是验收标准，对不上就停下来。
+规则：遇到报错**不要自己乱改**，保留完整报错；每一步的"预期输出"就是验收标准，对不上就停下来。
 
 ---
 
@@ -17,7 +17,7 @@ pwd
 ls
 ```
 
-**你应该看到**：`pwd` 输出 `<workspace>`；`ls` 列出 README.md、AGENTS.md、docs、environment、repos、scripts、data、runs、outputs、scratch 等。
+**预期输出**：`pwd` 输出 `<workspace>`；`ls` 列出 README.md、AGENTS.md、docs、environment、repos、scripts、data、runs、outputs、scratch 等。
 
 意义：整个项目只有一个根目录，后面所有命令都在这里执行。Windows 资源管理器里那个 wsl.localhost 路径是同一个地方的另一种写法。
 
@@ -25,13 +25,13 @@ ls
 
 ## 第 1 步：确认"虚拟环境"是什么（约 5 分钟）
 
-我们**不激活**虚拟环境，而是直接写路径调用里面的 python：
+本实验**不激活**虚拟环境，而是直接写路径调用里面的 python：
 
 ```
 environment/.venv/bin/python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 ```
 
-**你应该看到**：`2.15.0+cu132 True`（约 5–10 秒，因为要加载 CUDA）。
+**预期输出**：`2.15.0+cu132 True`（约 5–10 秒，因为要加载 CUDA）。
 
 理解要点：
 - `environment/.venv/` 是本项目隔离的 Python 安装，和系统 Python 3.10 完全分开；删掉它不影响系统，但本项目就跑不了。
@@ -42,7 +42,7 @@ environment/.venv/bin/python -c "import torch; print(torch.__version__, torch.cu
 
 ---
 
-## 第 2 步：第一次自己跑回放（约 10 分钟）
+## 第 2 步：第一次跑回放（约 10 分钟）
 
 在项目根目录执行（行尾的反斜杠是"命令没写完，下一行继续"，照抄即可（Windows Terminal 里直接多行粘贴即可））：
 
@@ -54,7 +54,7 @@ MUJOCO_GL=egl environment/.venv/bin/python scripts/replay_policy.py \
   --out-dir outputs/videos/lab1
 ```
 
-**你应该看到**：先是 `Warp 1.19.0 initialized: ...` 和一堆 `mujoco_warp` kernel 日志，然后 40–90 秒（首次更慢），最后打印视频路径。用 `ls outputs/videos/lab1/model_49999/` 能看到 `rl-video-step-0.mp4`。
+**预期输出**：先是 `Warp 1.19.0 initialized: ...` 和一堆 `mujoco_warp` kernel 日志，然后 40–90 秒（首次更慢），最后打印视频路径。用 `ls outputs/videos/lab1/model_49999/` 能看到 `rl-video-step-0.mp4`。
 
 **这条命令在做什么**（逐段读）：
 - `MUJOCO_GL=egl`：告诉 MuJoCo"没有显示器，用 EGL 离屏渲染"。忘了写会直接报错，这是最常见的坑。
@@ -68,7 +68,7 @@ MUJOCO_GL=egl environment/.venv/bin/python scripts/replay_policy.py \
 
 ---
 
-## 第 3 步：亲眼看显存（约 5 分钟）
+## 第 3 步：观察显存（约 5 分钟）
 
 开**第二个**终端窗口（Terminal 里 Ctrl+Shift+T），输入：
 
@@ -82,15 +82,13 @@ nvidia-smi --query-gpu=memory.used --format=csv -l 1
 
 ---
 
-## 第 4 步：改一个参数，先预测再验证（约 10 分钟）
+## 第 4 步：改一个参数并比较（约 10 分钟）
 
 把 `--num-envs` 依次改成 `1` 和 `4`，各跑一次（其余不变）。每次记录墙钟耗时（命令前加 `time ` 即可）。
 
-**先写下你的预测**：环境数 1 → 2 → 4，耗时会不会成比例（1 倍 → 2 倍 → 4 倍）？
+环境数 1 → 2 → 4，耗时会不会成比例（1 倍 → 2 倍 → 4 倍）？不会。耗时主要是固定开销——渲染、策略前向、Python 循环——多个环境在 GPU 上被一起算。这也解释了训练时 512 → 4096 环境只慢 2.2 倍。
 
-（答案：不会。耗时主要是固定开销——渲染、策略前向、Python 循环——多个环境在 GPU 上被一起算。这也解释了训练时 512 → 4096 环境只慢 2.2 倍。）
-
-把三次数字记下来，这是你亲手采的第一组实验数据。
+把三次数字记录下来，这是本实验的第一组实测数据。
 
 ---
 
@@ -102,7 +100,7 @@ nvidia-smi --query-gpu=memory.used --format=csv -l 1
 2. `repos/mjlab_research/src/mjlab/tasks/tracking/mdp/commands.py` 第 585–615 行：找 `ghost` 和 `ghost_color`。这就是视频里那个绿色虚影——参考姿态，不是机器人。
 3. `repos/mjlab_research/src/mjlab/tasks/tracking/config/g1/env_cfgs.py`：搜 `anchor` 和 `terminations`，这里定义"跟踪哪些身体、什么时候算失败"。
 
-读完回答一个问题：**想让画面里多一个机器人，是哪个变量？**（你已经改过它了）
+读完后回答一个问题：**想让画面里多一个机器人，是哪个变量？**（第 4 步改的正是它）
 
 ---
 
@@ -112,15 +110,15 @@ nvidia-smi --query-gpu=memory.used --format=csv -l 1
 environment/.venv/bin/python -c "import json; d=json.load(open('runs/20261112-001-eval/summary.json')); print(d['mpkpe_mean_cm'], d['r_mpkpe_mean_cm'])"
 ```
 
-**你应该看到**：`10.738 3.42`。summary.json 就是键值对，`d['键名']` 取值，不需要我来转述。
+**预期输出**：`10.738 3.42`。summary.json 就是键值对，`d['键名']` 取值，不需要另行转述。
 
 ---
 
-## 交付给我的三件事
+## 本实验需要记录的三件事
 
-1. 第 4 步三次耗时（1 / 2 / 4 环境），以及你的预测对不对。
+1. 第 4 步三次耗时（1 / 2 / 4 环境）。
 2. 第 3 步看到的显存范围。
-3. 任何一步卡住时的**完整报错**（别删，别只贴最后一行）。
+3. 任何一步卡住时的**完整报错**（不要删，不要只保留最后一行）。
 
 ## 常见卡住
 

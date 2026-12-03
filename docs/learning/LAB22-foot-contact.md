@@ -1,6 +1,6 @@
 # LAB22 参考动作的脚底接触 / 穿地校验（M2 遗留项）
 
-> 讲义对象：你（操作者）。本讲义自足，不需要先读别的 lab 文档；命令里的路径已写死，可以直接复制执行。
+> 讲义对象：操作方。本讲义自足，不需要先读别的 lab 文档；命令里的路径已写死，可以直接复制执行。
 > 这个是**零 GPU** 的验证类 lab（CPU ≈2 min），不需要 nvidia-smi，也不需要评估 120 次。
 
 ---
@@ -9,7 +9,7 @@
 
 ### 0.1 一句话目标
 
-给 M2（重定向）补上唯一缺失的验收证据：**我们拿来训练和评估的参考动作，在「脚踩平地」这件事上到底站不站得住**——逐帧 FK 出两脚的脚底板高度，量化穿地深度、接触比例、悬空时长，再和策略自己的骨盆高度对一下，说清「参考不落地」是被谁吸收的。
+给 M2（重定向）补上唯一缺失的验收证据：**拿来训练和评估的参考动作，在「脚踩平地」这件事上到底站不站得住**——逐帧 FK 出两脚的脚底板高度，量化穿地深度、接触比例、悬空时长，再和策略自己的骨盆高度对一下，说清「参考不落地」是被谁吸收的。
 
 ### 0.2 为什么必须做
 
@@ -70,7 +70,7 @@
 
 ---
 
-## 2. 操作：七步
+## 2. 操作：六步
 
 ### 步骤 0｜开工核对（约 1 min）
 
@@ -89,11 +89,7 @@ environment/.venv/bin/python -c "import mujoco; print('mujoco', mujoco.__version
 - sha256 以 **965f2c4b** 开头；
 - mujoco 版本 3.16.0（3.2+ 都行）。
 
-### 步骤 1｜先写预测（约 5 min）
-
-打开 docs/learning/LAB22-prediction.md，在每题「你的答案」下写答案。先写再看结果。
-
-### 步骤 2｜建 run 目录与 README 骨架（约 2 min）
+### 步骤 1｜建 run 目录与 README 骨架（约 2 min）
 
 ```bash
 RUN=runs/20261125-002-lab22-foot-contact
@@ -111,7 +107,7 @@ EOF
 ls "$RUN"
 ```
 
-### 步骤 3｜跑 Part A：参考动作审计（约 82 s）
+### 步骤 2｜跑 Part A：参考动作审计（约 82 s）
 
 ```bash
 RUN=runs/20261125-002-lab22-foot-contact
@@ -120,7 +116,7 @@ environment/.venv/bin/python scripts/lab22_foot_audit.py --out-dir "$RUN" --figu
 
 预期：屏幕打 4 行 [audit]，每行给 pen_max、sole p50、contact either、判定；最后写盘 foot_audit.md / foot_audit.json + 图 outputs/figures/lab22_foot_audit.png。
 
-### 步骤 4｜跑 Part B：策略骨盆偏移（<1 s）
+### 步骤 3｜跑 Part B：策略骨盆偏移（<1 s）
 
 ```bash
 RUN=runs/20261125-002-lab22-foot-contact
@@ -129,7 +125,7 @@ environment/.venv/bin/python scripts/lab22_policy_offset.py --out-dir "$RUN" 2>&
 
 预期：5 行 [offset]（seed101–105），每行给中位 offset 与 |Δ|>2 cm 占比；写盘 policy_offset.md / .json。
 
-### 步骤 5｜读数顺序（按这个顺序看，别跳）
+### 步骤 4｜读数顺序（按这个顺序看，别跳）
 
 1. **foot_audit.md 的表**：四段的「穿地 max」和「判定」；
 2. **哪一段最差**：训练用的 s3_000s 是不是 FAIL？最深穿地在第几帧、第几秒（表下面有逐片段细节）；
@@ -137,7 +133,7 @@ environment/.venv/bin/python scripts/lab22_policy_offset.py --out-dir "$RUN" 2>&
 4. **对照 dance1**：官方基线用的舞蹈片段接触比例明显更高还是更低？（判断「飘」是 fight1 的问题还是重定向流程的问题）
 5. **policy_offset.md**：5 个种子的 offset 中位是正还是负？|Δ|>2 cm 占比多少？
 
-### 步骤 6｜文档同步（八处，可先留空由我代填）
+### 步骤 5｜文档同步（七处，可先留空由维护侧代填）
 
 1. runs/20261125-002-lab22-foot-contact/README.md 的「结果」「下一步」两行；
 2. docs/REPORT.md：在「## 3. 关键发现」前新建 §2.5.19（表 + 4–6 条 + 图）；
@@ -145,16 +141,15 @@ environment/.venv/bin/python scripts/lab22_policy_offset.py --out-dir "$RUN" 2>&
 4. docs/STATE.md：头部阶段句 + 末尾「## LAB22 结果」节；
 5. docs/PLAN.md：LAB22 勾 [x] + 实测一句；
 6. docs/ARTIFACT_INDEX.md：新建「## 2026-11-25（LAB22 脚底接触校验）」节；
-7. README.md：结果表加一行；
-8. docs/learning/LAB22-foot-contact.md：§7 填实测。
+7. README.md：结果表加一行。
 
-改不动就只做第 1、8 项，其余我收尾时补。
+改不动就只做第 1 项与本讲义 §7 填实测，其余由维护侧收尾时补。
 
-### 步骤 7｜提交并推送
+### 步骤 6｜提交并推送
 
 ```bash
 cd ~/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
-git add docs/learning/LAB22-foot-contact.md docs/learning/LAB22-prediction.md docs/PLAN.md \
+git add docs/learning/LAB22-foot-contact.md docs/PLAN.md \
   scripts/lab22_foot_audit.py scripts/lab22_policy_offset.py \
   runs/20261125-002-lab22-foot-contact/README.md \
   runs/20261125-002-lab22-foot-contact/foot_audit.md \
@@ -174,8 +169,8 @@ GIT_TERMINAL_PROMPT=0 git -c 'credential.helper=!"/mnt/c/Program Files/Git/mingw
 1. run 目录里有 foot_audit.md/.json、policy_offset.md/.json、audit.log、policy_offset.log 六件；
 2. foot_audit.md 的表有 4 行（s3_000s / s3_120s / s2_134s / dance1），每行都有判定（OK / WARN / FAIL）；
 3. 四段的「穿地 max」都是数值（不是 NaN），且表下有 4 条逐片段细节（含最深帧号与时刻）；
-4. 你能说出「哪一段穿地最严重、第几秒」；
-5. 你能说出 s3_000s 的「接触(任一足)」与「最长悬空」；
+4. 能说出「哪一段穿地最严重、第几秒」；
+5. 能说出 s3_000s 的「接触(任一足)」与「最长悬空」；
 6. dance1 的接触比例明显高于 fight1 三段（若不是，说明 FK 或阈值有问题，去 §4 排查）；
 7. policy_offset.md 有 5 行，offset 中位与 |Δ|>2cm 占比都是数值；
 8. outputs/figures/lab22_foot_audit.png 生成，左图四条曲线、右图 4 根柱子。
@@ -259,11 +254,6 @@ GIT_TERMINAL_PROMPT=0 git -c 'credential.helper=!"/mnt/c/Program Files/Git/mingw
 **训练参考脚底中位悬空 2.8 cm、最深穿地 59.6 mm、接触仅 34%，存在 3.82 s 连续双足离地；策略以 −1.62 cm 的骨盆下压被动补偿。
 M4 的 3.90 cm root 误差含 ≥1.6 cm 的参考不可行成分，重定向产物入训练集前必须过「max 穿地 ≤20 mm」这道闸（D41）。**
 
-### 7.5 预测判分
-
-本次 1.5/8 ≈ 0.9/5（Q1 0/2 未作答、Q2 0/2 答 50–80% 实际 34%、Q3 1/1、Q4 0.5/2 方向反了、Q5 0/1 未作答）；
-每题参考回答与错误模式见 docs/learning/LAB22-prediction.md。
-
 ---
 
-维护：本讲义由助教在 2026-11-25 生成；改阈值或脚本前先同步改 §0.3 与 D41。
+维护：改阈值或脚本前先同步改 §0.3 与 D41。

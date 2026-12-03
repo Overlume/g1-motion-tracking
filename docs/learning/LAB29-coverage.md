@@ -58,10 +58,10 @@ LAB27 的经验很重要：**多加一段 dance1，只把 dance1 抬起来，fig
 
 | 步骤 | 内容 | 时间 |
 |---|---|---|
-| 步骤 3 | 6 个窗口地面校正（已存在，全部跳过） | <1 min |
-| 步骤 4 | 7 段打包 + 训练 3000 iter（4096 envs） | ≈1 h 50 |
-| 步骤 5 | 9 窗口 × 10 种子 = **90 次评估** | ≈56 min（按 37.6 s/次） |
-| 步骤 6 | 出表 + 图 | <10 s |
+| 步骤 2 | 6 个窗口地面校正（已存在，全部跳过） | <1 min |
+| 步骤 3 | 7 段打包 + 训练 3000 iter（4096 envs） | ≈1 h 50 |
+| 步骤 4 | 9 窗口 × 10 种子 = **90 次评估** | ≈56 min（按 37.6 s/次） |
+| 步骤 5 | 出表 + 图 | <10 s |
 | **合计** | | **≈2 h 50** |
 
 ## 1. 协议（只改训练数据，别的一律不动）
@@ -101,11 +101,7 @@ environment/.venv/bin/python -c "import numpy as np; d=np.load('data/processed/d
 - 6 个 dance1 窗口都在，且每个是 **(1000, 29)**。
 - 训练要 4096 envs，GPU 至少留 **4 GB** 空闲。
 
-### 步骤 1：写预测（≈5 min）
-
-打开 docs/learning/LAB29-prediction.md，5 题都先写死数字/选项，**训练之前**提交。
-
-### 步骤 2：建 run 目录 + README 骨架（≈2 min）
+### 步骤 1：建 run 目录 + README 骨架（≈2 min）
 
 ```bash
 RUN=runs/20261127-001-lab29-cover
@@ -125,7 +121,7 @@ ls "$RUN"
 
 自检：`ls "$RUN"` 只应看到 README.md；`ls runs/*.md` 不应有输出（runs 根目录不能有文件）。
 
-### 步骤 3：补窗口数据（≈1 min）
+### 步骤 2：补窗口数据（≈1 min）
 
 ```bash
 RUN=runs/20261127-001-lab29-cover
@@ -134,7 +130,7 @@ LAB29_RUN="$RUN" bash scripts/lab29_cover.sh build
 
 期望输出结尾是「7 段齐：data/processed/fight1_s3_000s_20s.npz + 6 个 dance1 窗口」，前面 6 行是「已有 …（sha xxxxxxxx），跳过」。若某个窗口缺失，脚本会现场生成并过 D41 闸门（穿地 max ≤20 mm 且 p99 ≤20 mm，不达标直接退出）。
 
-### 步骤 4：训练（≈1 h 50，可中断续训）
+### 步骤 3：训练（≈1 h 50，可中断续训）
 
 ```bash
 RUN=runs/20261127-001-lab29-cover
@@ -165,7 +161,7 @@ grep -n "motion_file" "$RUN"/logs/g1_tracking/*/params/env.yaml
 
 ⚠ `train.log` 会有几百 MB（LAB20 那次 840 MB）。它在 `runs/` 下、被 .gitignore 忽略，**不要 git add**，也别删（出问题要查）。
 
-### 步骤 5：评估（≈56 min）
+### 步骤 4：评估（≈56 min）
 
 ```bash
 RUN=runs/20261127-001-lab29-cover
@@ -183,7 +179,7 @@ environment/.venv/bin/python -c "import json,glob; f=sorted(glob.glob('$RUN/eval
 - 90 个 summary.json；checkpoint 字段应指向本 run 的 model_52998.pt（不是 pretrained 副本）。
 - 想重跑某几个格子：`LAB29_FORCE=1` 会无视已有 summary.json 全部重跑（慎用）。
 
-### 步骤 6：出表 + 读数顺序（<1 min）
+### 步骤 5：出表 + 读数顺序（<1 min）
 
 ```bash
 RUN=runs/20261127-001-lab29-cover
@@ -197,7 +193,7 @@ LAB29_RUN="$RUN" bash scripts/lab29_cover.sh show
 3. **heldout / unseen**：跨动作，不该因为多练 dance1 而变好；明显变差说明容量被占。
 4. 最后看**存活帧**：完成度会被窗口难度污染（LAB28 已证），存活帧 + 首段对齐误差才是跨窗口可比的量。
 
-### 步骤 7：填 README + 文档同步 + 提交（≈15 min）
+### 步骤 6：填 README + 文档同步 + 提交（≈15 min）
 
 ```bash
 RUN=runs/20261127-001-lab29-cover
@@ -233,7 +229,7 @@ GIT_TERMINAL_PROMPT=0 git -c 'credential.helper=!"/mnt/c/Program Files/Git/mingw
 | 现象 | 原因 | 处理 |
 |---|---|---|
 | 训练启动就 `ValueError: … provide --env.commands.motion.motion-file` | 直接把 npz 列表传给了环境（train.py 只接受单个存在路径） | 必须用 `scripts/lab29_cover.sh train`（它打包成 motion_packed 目录） |
-| motion_ends 只有 2 个数 | `--clips` 没带全（少了 dance 窗口） | 检查步骤 3 是否「7 段齐」 |
+| motion_ends 只有 2 个数 | `--clips` 没带全（少了 dance 窗口） | 检查步骤 2 是否「7 段齐」 |
 | 训练爆显存 / 明显变慢 | 4096 envs 需要 ≥4 GB 空闲 | 关掉其它占显存进程；**不要**改 envs（会破坏同口径） |
 | eval 全部 skip | 之前跑过（summary.json 已存在） | 要重跑加 `LAB29_FORCE=1` |
 | 表里 M4 / LAB27 全是「—」 | 基线 run 路径不对 | 用 `LAB29_L28_RUN=…` 与 `LAB29_L27_RUN=…` 指过去 |
@@ -242,11 +238,11 @@ GIT_TERMINAL_PROMPT=0 git -c 'credential.helper=!"/mnt/c/Program Files/Git/mingw
 
 ## 5. 五个坑
 
-1. **RUN 写成 runs** → README/日志/metadata 全泼进 runs 根目录。脚本会拒绝，但你自己 `mkdir` 时别写错。
-2. **pretrained/ 副本被当成 ckpt**：热启动权重会复制到 `logs/g1_tracking/pretrained/`，按字典序会排在日期目录后面。脚本已用 `grep -v "/pretrained/"` 排除，别自己用 `ls | tail -1`。
+1. **RUN 写成 runs** → README/日志/metadata 全泼进 runs 根目录。脚本会拒绝，但用 `mkdir` 时别写错。
+2. **pretrained/ 副本被当成 ckpt**：热启动权重会复制到 `logs/g1_tracking/pretrained/`，按字典序会排在日期目录后面。脚本已用 `grep -v "/pretrained/"` 排除，不要用 `ls | tail -1` 选 ckpt。
 3. **拿完成度当唯一指标**：窗口越难、存活越短，完成度越低。跨窗口比较必须配存活帧/首段对齐误差（D42 决定 2、D44 决定 2）。
 4. **train.log 入库**：几百 MB，绝对不要 git add（.gitignore 已忽略 runs/ 下的大文件，但别手贱）。
-5. **WSL interop**：凭据助手是 Windows 程序，若 `/proc/sys/fs/binfmt_misc/` 里没有 `WSLInterop` 条目，push 会报 `Exec format error: … git-credential-manager.exe`。修复（需要 sudo 密码，你自己跑）：
+5. **WSL interop**：凭据助手是 Windows 程序，若 `/proc/sys/fs/binfmt_misc/` 里没有 `WSLInterop` 条目，push 会报 `Exec format error: … git-credential-manager.exe`。修复（需要 sudo 密码，自行执行）：
 
 ```bash
 sudo sh -c 'echo :WSLInterop:M::MZ::/init:PF > /proc/sys/fs/binfmt_misc/register'
@@ -265,7 +261,7 @@ sudo sh -c 'echo :WSLInterop:M::MZ::/init:PF > /proc/sys/fs/binfmt_misc/register
 
 **实测（2026-11-29，runs/20261127-001-lab29-cover）**
 
-- 训练：墙钟 **1 h 36 min 15 s**（10:32:44 → 12:12:39，单次跑完、无续训），motion_ends **[999 1999 2999 3999 4999 5999 6999]**（6999 帧），ckpt model_52998 sha **8958ecbb…ca0a53d**；4096 envs、seed 0、DR 默认。
+- 训练：墙钟 **1 h 36 min 15 s**（单次跑完、无续训），motion_ends **[999 1999 2999 3999 4999 5999 6999]**（6999 帧），ckpt model_52998 sha **8958ecbb…ca0a53d**；4096 envs、seed 0、DR 默认。
 - 评估：90 次，**56 min 12 s**（39.6 s/次）；9 窗口 × 10 种子齐全。总墙钟 ≈2 h 39。
 - 三策略表（9 窗口）见 `runs/20261127-001-lab29-cover/lab29_cover.md`；图 `outputs/figures/lab29_cover.png`。
 

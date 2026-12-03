@@ -67,17 +67,13 @@ sha256sum runs/20261117-001-m4-w15-finetune/logs/g1_tracking/2026-11-17_09-25-17
 ls runs | grep 20261121
 ```
 
-**预期**：git 无输出；显存 < 500 MiB；sha 以 fc8f975b 开头；`ls runs | grep 20261121` 无输出（今天还没有 run）。
+**预期**：git 无输出；显存 < 500 MiB；sha 以 fc8f975b 开头；`ls runs | grep 20261121` 无输出（当日还没有 run）。
 
 **不对就停**：显存被占先去关进程；sha 不对说明 ckpt 被动过，先查原因不要跑。
 
 另外两条现实的提醒：**接上电源、关掉休眠**（WSL 一休眠这批就断在中途）；这 2 小时里不要开别的 GPU 任务。
 
-### 步骤 1：先写预测（10 分钟）
-
-打开 `docs/learning/LAB19-prediction.md`，在**跑之前**把 5 道题答完。不用对，但每题要写「为什么这么猜」（用 0.1 的表和 LAB11 的 +y 线索去推）。
-
-### 步骤 2：建 run 目录 + 写 README 骨架
+### 步骤 1：建 run 目录 + 写 README 骨架
 
 ```bash
 RUN=runs/20261121-001-lab19-symmetry
@@ -87,7 +83,7 @@ cat > "$RUN/README.md" <<'EOF'
 # LAB19 — 四向对称性：+x / +y 在 60/80 N·s（4 格 × 20 种子 × 3 遍）
 
 - 目的：补齐 +x / +y 的 60 与 80 N·s，把「两向边界不同」扩成四向同口径对照；检验 80 档「20/20」是否只对 −x/−y 成立。
-- 假设：（填你在 LAB19-prediction.md 里的核心预测）
+- 假设：（填本 lab 的核心假设）
 - 配置：ckpt model_52998（sha 前 8 位 fc8f975b）、fight1_s3_000s_20s.npz、终止关、8.0 s 起推 0.2 s、种子 101–120、3 遍、格 px_j60 px_j80 py_j60 py_j80。
 - 命令：见 docs/learning/LAB19-symmetry.md §2。
 - 结果：（跑完填：4 格 × 3 遍 k、翻转、CP 区间、方向排序、下一步）
@@ -99,7 +95,7 @@ ls "$RUN"
 **预期**：最后 ls 只列出 README.md。
 **自检**：`ls runs/*.md runs/*.log` 必须无输出（有输出说明 RUN 又写错到了 runs 根目录）。
 
-### 步骤 3：一条命令跑完三遍（≈2.1 h）
+### 步骤 2：一条命令跑完三遍（≈2.1 h）
 
 把下面整块**一次粘贴**。它先写一个脚本，再用 tee 前台跑，日志同时落盘：
 
@@ -124,7 +120,7 @@ EOF
 bash /tmp/run_lab19.sh 2>&1 | tee "$RUN/run.log"
 ```
 
-**你会看到**：每遍开头 `[1/80] px_j60 seed 101 force=300,0,0`，逐条推进到 `[80/80] py_j80 seed 120`，然后「判分」+「完成：…/repN/recovery.md」；三遍之后最后一行是「=== 全部完成 … ===」。
+**预期输出**：每遍开头 `[1/80] px_j60 seed 101 force=300,0,0`，逐条推进到 `[80/80] py_j80 seed 120`，然后「判分」+「完成：…/repN/recovery.md」；三遍之后最后一行是「=== 全部完成 … ===」。
 
 **如果要关终端/离开**（可选，二选一，别和上面同时跑）：
 
@@ -145,7 +141,7 @@ grep -c '判分' "$RUN/run.log"
 
 **预期**：每遍有 4 个格子目录；12 条 ls 全部打印 20；grep 显示 sha256 / push / termination / cells / seeds 各出现 3 次且内容一致；最后一条打印 3。
 
-### 步骤 4：合三遍，算翻转率与图
+### 步骤 3：合三遍，算翻转率与图
 
 ```bash
 RUN=runs/20261121-001-lab19-symmetry
@@ -159,7 +155,7 @@ environment/.venv/bin/python scripts/lab16_report.py --dir "$RUN" \
 
 **预期**：终端按格打印 4 行「k=a / b / c  二进制翻转 n/20  三分类翻转 m/20 种子 [...]」，写盘 `$RUN/fliprate.md` / `fliprate.json`，图 `outputs/figures/lab19_symmetry.png`（4 个面板，每面板 3 行 × 20 列）。
 
-### 步骤 5：读数（顺序别跳）
+### 步骤 4：读数（按顺序）
 
 1. **N 列**：4 格 × 3 遍，每个必须 20（`fliprate.md` 的每格表）。
 2. **逐遍 k**：4 格 × 3 遍 = 12 个数，先抄到纸上排成 4×3 矩阵。**先看 +y 再看 +x**（+y 有 LAB11 的独立线索）。
@@ -169,7 +165,7 @@ environment/.venv/bin/python scripts/lab16_report.py --dir "$RUN" \
 6. **101–105 子集**：这份表对 +x/+y 会全是「—」（LAB12 没有这两格的 20 种子基线），只记录数值，不做「一致/不一致」判断。
 7. **方向排序**：把三档（60/80/120）排成 4 向表，写清哪些格有 20 种子、哪些只有 5 种子。
 
-### 步骤 6：把结果写进文档（不做完，lab 不算完成）
+### 步骤 5：把结果写进文档（不写完，lab 不算完成）
 
 八处，缺一不算完成：
 
@@ -177,14 +173,14 @@ environment/.venv/bin/python scripts/lab16_report.py --dir "$RUN" \
 2. `docs/REPORT.md`：在 §2.5.9 之后、`## 3. 关键发现` 之前插 `### 2.5.10`（表格 + 4–5 条结论 + 图）；
 3. `README.md` 结果表：扰动行追加四向 60/80 的数字与「方向排序」一句；
 4. `docs/DECISIONS.md`：新增 `## D32`（依据/实测/决定），把「方向 vs 大小」的结论定下来；
-5. `docs/STATE.md`：头部「最后更新/当前阶段」+ 末尾追加「## LAB19 结果…当前事实以此为准」；
+5. `docs/STATE.md`：头部日期与当前阶段字段 + 末尾追加「## LAB19 结果…当前事实以此为准」；
 6. `docs/PLAN.md`：勾选 LAB19（写 run 目录与数字），并在路线里把 LAB20 标成下一个；
 7. `docs/ARTIFACT_INDEX.md`：插新节（run、图、讲义、D32）；
-8. `docs/learning/LAB19-symmetry.md` §7 填结果 + `LAB19-prediction.md` 填判分（判分时**在你的答案下方写参考回答**）。
+8. `docs/learning/LAB19-symmetry.md` §7 填结果。
 
 写完再顺手核对：新旧数字不矛盾（例如「80 起全倒」若被推翻，README/REPORT/HANDOFF 三处都要同步改）。
 
-### 步骤 7：提交
+### 步骤 6：提交
 
 ```bash
 git status --short
@@ -199,11 +195,11 @@ EOF
 bash /tmp/push_lab19.sh
 ```
 
-**预期**：push 最后打印 `PUSH_EXIT=0`，`git log --oneline -1` 是你的提交。
+**预期**：push 最后打印 `PUSH_EXIT=0`，`git log --oneline -1` 显示本次提交。
 
 ---
 
-## 3. 通过判定（我会拿这张表验收）
+## 3. 通过判定（按这张表验收）
 
 | # | 检查项 | 通过标准 |
 | --- | --- | --- |
@@ -213,7 +209,7 @@ bash /tmp/push_lab19.sh
 | 4 | 汇总产物 | `fliprate.md` 有 4 格 × 3 遍表、CP、翻转统计与明细；`fliprate.json` 可解析 |
 | 5 | 图 | `outputs/figures/lab19_symmetry.png` 有 4 个面板、每面板 3 行、20 列种子 |
 | 6 | 读数 | run README 里有 4 格 × 3 遍的 k、CI、翻转、四向排序，且标明 60/80 有 20 种子、120 只有 5 种子 |
-| 7 | 文档 | §2 步骤 6 的八处全部改完，新旧表述不矛盾 |
+| 7 | 文档 | §2 步骤 5 的八处全部改完，新旧表述不矛盾 |
 | 8 | 入库 | 提交 + push 成功；`git status` 干净；`docs/handoffs/HANDOFF.md` 未被 git add |
 
 ## 4. 常见问题与排查
@@ -226,7 +222,7 @@ bash /tmp/push_lab19.sh
 | `fliprate.md` 的 101–105 表全是「—」 | +x/+y 没有 LAB12 基线 | 正常，别去改脚本 |
 | 中途断了想续跑 | 同名 seed 目录会被覆盖重跑 | 重跑整个 rep（别手工删一半）；已完成的 rep 不用重跑 |
 | `runs/` 根目录多了 run.log / README.md | RUN 写错 | 搬进正确目录，看 `ls runs/*.md runs/*.log` 确认清空 |
-| push 报 credential.helper 错误 | 引号被 bash 吃掉 | 写成 /tmp/push_lab19.sh 再 bash 执行（步骤 7 已给） |
+| push 报 credential.helper 错误 | 引号被 bash 吃掉 | 写成 /tmp/push_lab19.sh 再 bash 执行（步骤 6 已给） |
 
 ## 5. 六个坑（每个都有人踩过）
 
@@ -253,7 +249,7 @@ bash /tmp/push_lab19.sh
 
 ## 7. 结果（2026-11-21 实测，供对照）
 
-run：`runs/20261121-001-lab19-symmetry`。三遍分别为 10:00:57–10:42:10、10:42:10–11:23:23、11:23:23–12:04:47（各 41 min，合计 **2 h 4 min**，240 次，均值 31 s/次）。
+run：`runs/20261121-001-lab19-symmetry`。三遍串行（各 41 min，合计 **2 h 4 min**，240 次，均值 31 s/次）。
 
 | 格 | 三遍 k（down） | 倒地率与 CP 95% | 其它判定 | 翻转 |
 | --- | --- | --- | --- | --- |
@@ -266,7 +262,5 @@ run：`runs/20261121-001-lab19-symmetry`。三遍分别为 10:00:57–10:42:10�
 - **四向边界顺序（脆弱→稳固）：+y < −y < −x < +x**。60 N·s 下四向走完 0%→100%。
 - **x 轴符号差最大、y 轴两侧几乎对称**：60 档 +x 0 vs −x 25–30%；80 档 +x 0 vs −x 100%；+y 20/20 vs −y 18–19/20 只差 1–2 个种子。
 - **「80 起全倒」对 +x 作废**：px_j80 是 0/20 down（19 次崩了又恢复）。结合 LAB12 的 120 N·s（2 稳 / 3 down），+x 的 down 边界在 80–120 之间。（2026-11-21 LAB19b 补 100 N·s：仍 0/20，边界收窄到 100–120，D33。）
-- 你走的 §6 分支：同时命中两条 —— 「px_j60 ≤ 2/20（+x 显著抗推）」与「px_j80 < 18/20（『80 起全倒』被推翻，且是被推翻在『0 down』一侧）」。py 那两条（≥15/20）也命中。
-- 判分 2.2/5（`docs/learning/LAB19-prediction.md` 里每条答案下面都有参考回答）。
+- 对照 §6 分支：同时命中两条 —— 「px_j60 ≤ 2/20（+x 显著抗推）」与「px_j80 < 18/20（『80 起全倒』被推翻，且是被推翻在『0 down』一侧）」。py 那两条（≥15/20）也命中。
 - **后补（2026-11-22 A1 审计，D36）**：px_j80 的 57/60 transient 全部是「擦边型」——偏离帧数 10–13（31 次恰好 10 帧）、末尾 root 误差中位 4.5 cm（基线 2.9 cm）、骨盆 0.439 m 正常 → 「+x 最稳」站得住，只是 px_j80 的 transient 不是退让。详见 REPORT §2.5.14、`runs/20261122-002-transient-audit/`。
-

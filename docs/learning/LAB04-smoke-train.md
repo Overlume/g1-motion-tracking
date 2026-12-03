@@ -1,6 +1,6 @@
-# LAB04 — 亲手起一次训练（512 env × 100 iter）
+# LAB04 — 起一次训练（512 env × 100 iter）
 
-> 这一课的目标**不是**"让机器人学会动作"（100 次迭代远不够），而是让你能独立回答四件事：
+> 这一课的目标**不是**"让机器人学会动作"（100 次迭代远不够），而是能独立回答四件事：
 > 1）一次迭代里到底发生了什么、时间花在哪；
 > 2）显存和内存的瓶颈在哪；
 > 3）参数有没有真的更新、检查点能不能读回；
@@ -14,17 +14,9 @@
 
 ---
 
-## 0. 先写预测（**跑之前**，写在本文件末尾或直接发我）
+## 0. 量级校准（跑之前先看）
 
-| 项目 | 我的预测 | 实测 | 偏差 / 解释 |
-| --- | --- | --- | --- |
-| 稳态迭代耗时（s，**不含**第 0 次） | 1.2s |  |  |
-| 第 0 次迭代耗时（s，含 kernel 编译） | 107.6s |  |  |
-| 显存峰值（MiB） | 300mib |  |  |
-| 100 次迭代后 mean reward 比第 1 次：更高  |  |  |  |
-| `model_0.pt` 与 `model_99.pt` 的 actor 参数是否不同 | 不同 |  |  |
-
-用来校准量级的**已知实测**（别照抄，用它判断你的数字合理不合理）：
+用来校准量级的**已知实测**（据此判断本次数字是否合理）：
 
 | 配置 | 迭代耗时 | 显存峰值 | 证据 |
 | --- | --- | --- | --- |
@@ -38,7 +30,7 @@
 
 ## 1. 一次"迭代"里发生了什么（读 3 分钟）
 
-拿默认配置算一遍，你就明白 100 次为什么不可能学会：
+拿默认配置算一遍，就能明白 100 次为什么不可能学会：
 
 - `num_steps_per_env = 24`：每次迭代，每个 env 先连跑 24 个控制步采数据；
 - 512 env × 24 步 = **12288 条转移** / 迭代；
@@ -71,7 +63,7 @@ MUJOCO_GL=egl environment/.venv/bin/train Mjlab-Tracking-Flat-Unitree-G1 \
   --agent.save-interval 50 \
   --agent.logger tensorboard \
   --agent.run-name lab04 \
-  --log-root runs/<你的 run 目录>/logs
+  --log-root runs/YYYYMMDD-NNN-lab04-train-smoke/logs
 ```
 
 | 参数 | 含义 | 这里给的值 / 为什么 |
@@ -101,7 +93,7 @@ MUJOCO_GL=egl environment/.venv/bin/train Mjlab-Tracking-Flat-Unitree-G1 \
 ### 3.1 目录
 
 ```bash
-ls -R runs/<你的 run 目录> | head -30
+ls -R runs/YYYYMMDD-NNN-lab04-train-smoke | head -30
 ```
 
 应有：`README.md`、`env_versions.txt`、`train.log`、`vram_mib.txt`、`iter_times.csv`、`summary.json`，以及 `logs/g1_tracking/<时间戳>_lab04/` 下的 `model_0.pt`、`model_50.pt`、`model_99.pt`（各约 20 MB，含 actor+critic+optimizer）和 `params/env.yaml`、`params/agent.yaml`。
@@ -109,8 +101,8 @@ ls -R runs/<你的 run 目录> | head -30
 ### 3.2 日志里认几行
 
 ```bash
-grep -E "Iteration time|Mean reward|Mean episode length|Mean action std|value loss|surrogate loss" runs/<你的 run 目录>/train.log | head -20
-grep -E "Iteration time" runs/<你的 run 目录>/train.log | tail -5
+grep -E "Iteration time|Mean reward|Mean episode length|Mean action std|value loss|surrogate loss" runs/YYYYMMDD-NNN-lab04-train-smoke/train.log | head -20
+grep -E "Iteration time" runs/YYYYMMDD-NNN-lab04-train-smoke/train.log | tail -5
 ```
 
 - 第 0 次通常 20–35 s：kernel 编译 + 预热，**不要**拿它算平均；
@@ -120,19 +112,19 @@ grep -E "Iteration time" runs/<你的 run 目录>/train.log | tail -5
 ### 3.3 摘要
 
 ```bash
-environment/.venv/bin/python -m json.tool runs/<你的 run 目录>/summary.json
+environment/.venv/bin/python -m json.tool runs/YYYYMMDD-NNN-lab04-train-smoke/summary.json
 ```
 
 看 `iter_time_s.median`、`vram_mib.peak`、`checkpoints`、`actor_delta.mean_abs_delta`、`mean_reward.first/last`。
 
-### 3.4 自己证明"参数真的更新了"
+### 3.4 证明"参数真的更新了"
 
-不要信"训练跑完了"这句话，自己比权重：
+不要信"训练跑完了"这句话，直接比权重：
 
 ```bash
 environment/.venv/bin/python - <<'PY'
 import glob, torch
-fs = sorted(glob.glob("runs/<你的 run 目录>/logs/*/*/model_*.pt"))
+fs = sorted(glob.glob("runs/YYYYMMDD-NNN-lab04-train-smoke/logs/*/*/model_*.pt"))
 print("checkpoints:", fs)
 a = torch.load(fs[0], map_location="cpu", weights_only=False)
 b = torch.load(fs[-1], map_location="cpu", weights_only=False)
@@ -153,7 +145,7 @@ PY
 
 ```bash
 MUJOCO_GL=egl environment/.venv/bin/python scripts/replay_policy.py \
-  --checkpoint-file runs/<你的 run 目录>/logs/g1_tracking/<时间戳>_lab04/model_99.pt \
+  --checkpoint-file runs/YYYYMMDD-NNN-lab04-train-smoke/logs/g1_tracking/<时间戳>_lab04/model_99.pt \
   --motion-file data/processed/lafan_dance1_subject1.npz \
   --num-envs 1 --video-length 200 --width 640 --height 360 --ignore-terminations --tag lab04_ckpt
 ```
@@ -164,7 +156,7 @@ MUJOCO_GL=egl environment/.venv/bin/python scripts/replay_policy.py \
 
 ## 4. 写结论（10 分钟）
 
-把下表填进 `runs/<你的 run 目录>/README.md` 的"我的记录"：
+把下表填进 `runs/YYYYMMDD-NNN-lab04-train-smoke/README.md` 的"实测记录"：
 
 1. 512 env 的迭代耗时与 1024 / 4096 env 对比（1.03 s / 1.8 s），说明瓶颈在哪？为什么 env 数 ×8 而时间只 ×2？
 2. 显存峰值离 6 GB 还有多少余量？训练时另开一个终端跑 `free -h`，观察 WSL 内存（总 7.6 GB）还剩多少。
@@ -177,7 +169,7 @@ MUJOCO_GL=egl environment/.venv/bin/python scripts/replay_policy.py \
 
 | 现象 | 处理 |
 | --- | --- |
-| `CUDA out of memory` | 降 `--env.scene.num-envs 256` 重跑；把完整报错贴给我 |
+| `CUDA out of memory` | 降 `--env.scene.num-envs 256` 重跑；保留完整报错 |
 | 卡在 `wandb: (1) Create a W&B account` | 漏了 `--agent.logger tensorboard` |
 | `train: command not found` | 不在项目根目录，或环境没装；`ls environment/.venv/bin/train` 确认 |
 | `FileNotFoundError: ... motion-file` | 动作 npz 路径错；`ls data/processed/` 确认 |
@@ -189,25 +181,21 @@ MUJOCO_GL=egl environment/.venv/bin/python scripts/replay_policy.py \
 
 ## 6. 通过标准
 
-- `runs/<你的 run 目录>/` 里 6 个文件齐全，`summary.json` 能解析；
+- `runs/YYYYMMDD-NNN-lab04-train-smoke/` 里 6 个文件齐全，`summary.json` 能解析；
 - `iter_time_s.median` 落在 0.7–1.2 s（512 env 的正常量级）；
 - 三个 ckpt 存在，`actor_delta.mean_abs_delta > 0`；
-- 你能用一句话说清"一次迭代里发生了什么"，并解释为什么 100 次迭代不足以学会动作。
+- 能用一句话说清"一次迭代里发生了什么"，并解释为什么 100 次迭代不足以学会动作。
 
-做到以上 = M3-a 冒烟训练由你亲手完成，我们才进入 M3-b 单参数对照（改 `motion_global_root_pos` 权重）。
+做到以上 = M3-a 冒烟训练完成，才进入 M3-b 单参数对照（改 `motion_global_root_pos` 权重）。
 
 ---
 
-## 我的记录（用户填写）
-
-### 预测（跑之前填）
-
-（见第 0 节表格）
+## 实测记录（运行后填写）
 
 ### 实测与解释
 
 （跑完填）
 
-### 我卡住/没想通的地方
+### 卡住 / 未想通的地方
 
-（照实写，不丢人，这些是下一轮要讲的地方）
+（照实写，这些是下一轮要讲的地方）

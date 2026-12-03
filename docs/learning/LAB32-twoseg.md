@@ -101,11 +101,7 @@ ls -1 data/processed/fight1_s3_000s_20s.npz data/processed/dance1_040s_20s_gfix.
 
 **自检**：warm start 的 sha 不是 f1bc404f 开头 → 停，别训（热启动错了会毁掉与 M4/LAB31 的可比性）。
 
-### 步骤 1：先写预测（约 3 分钟）
-
-打开 `docs/learning/LAB32-prediction.md`，在每题下面的「你的答案」写一行再往下。**先写再看结果**，否则这一轮的训练就白跑了。
-
-### 步骤 2：建本次 run 目录（约 1 分钟）
+### 步骤 1：建本次 run 目录（约 1 分钟）
 
 ```bash
 cd ~/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
@@ -126,7 +122,7 @@ ls "$RUN"
 
 **自检**：`ls "$RUN"` **只能**列出 `README.md`。如果列出几十个目录，说明 `RUN` 被设成了 `runs` 本身——立刻停，删掉误写的 README 再重来。
 
-### 步骤 3：build（生成 40 s 窗口，约 1–2 分钟）
+### 步骤 2：build（生成 40 s 窗口，约 1–2 分钟）
 
 ```bash
 cd ~/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
@@ -136,9 +132,9 @@ LAB32_RUN="$RUN" bash scripts/lab32_twoseg.sh build
 
 预期：打印 `[gate] PASS（max 6.3 mm / p99 2.5 mm，阈值 20/20）`，然后打印 two 臂的两段与「留出：dance1 40–60 s」。
 
-**自检**：gate 必须是 **PASS**；FAIL（穿地超过 20 mm）就停，把 `[gate]` 那行贴给我——不要带着坏参考去训练。
+**自检**：gate 必须是 **PASS**；FAIL（穿地超过 20 mm）就停，记录 `[gate]` 那行——不要带着坏参考去训练。
 
-### 步骤 4：训练（≈1 h 33，可中断续训）
+### 步骤 3：训练（≈1 h 33，可中断续训）
 
 ```bash
 cd ~/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
@@ -164,7 +160,7 @@ cd ~/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
 tail -f runs/20261130-001-lab32-twoseg/train.log
 ```
 
-**中断了怎么办**：直接重跑步骤 4 的同一条命令。脚本会从 `arms/two/logs/…/model_*.pt` 里找最新 ckpt，续训到 52998；已到位会打印「无需再训」。
+**中断了怎么办**：直接重跑步骤 3 的同一条命令。脚本会从 `arms/two/logs/…/model_*.pt` 里找最新 ckpt，续训到 52998；已到位会打印「无需再训」。
 
 **训练完成后核对**（这一步不做，后面的数字都不可信）：
 
@@ -186,7 +182,7 @@ sha256sum "$RUN"/arms/two/logs/g1_tracking/*/model_52998.pt
 
 预期：`ckpt_iter=52998`；`motion_file` 指向 `…/arms/two/motion_packed`；`num_envs: 4096`、`max_iterations: 3000`、`seed: 0`；`ends [999, 2999]`；names 是 `fight1_s3_000s_20s` / `dance1_080s_40s_gfix`；最后一行是 ckpt 的 sha256（记下来，报告里要用）。
 
-### 步骤 5：评估（≈18–22 分钟，25 次）
+### 步骤 4：评估（≈18–22 分钟，25 次）
 
 ```bash
 cd ~/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
@@ -198,7 +194,7 @@ LAB32_RUN="$RUN" bash scripts/lab32_twoseg.sh eval 2>&1 | tee "$RUN/eval.log"
 
 **自检**：最后一行打印「评估墙钟」；`find "$RUN/eval/two" -name summary.json | wc -l` 应该是 **25**。
 
-### 步骤 6：出表、按顺序读数（约 2 分钟）
+### 步骤 5：出表、按顺序读数（约 2 分钟）
 
 ```bash
 cd ~/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
@@ -216,7 +212,7 @@ ls -l outputs/figures/lab32_twoseg.png
 4. 看 MPKPE：two 的 w040 与两个自检窗都是同协议，可以横比；但别把 LAB27 的 13.3 cm 拿来并列——它只活了 54 帧（D42 决定 2）。
 5. 最后看 held-out（只观察）：two 的 fight1 held-out 是多少帧、与同视界精度。
 
-### 步骤 7：把结果贴给我（不要自己改文档）
+### 步骤 6：交回结果（不改文档）
 
 ```bash
 cd ~/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
@@ -226,7 +222,7 @@ LAB32_RUN="$RUN" bash scripts/lab32_twoseg.sh status
 sha256sum "$RUN"/arms/two/logs/g1_tracking/*/model_52998.pt
 ```
 
-把这三段的输出贴过来即可。**判分、README、八处文档同步、commit/push 由智能体做**（本轮教学约定）；你只需要确认 `git status` 里没有你不想提交的东西。
+把这三段的输出交回即可。**判定、README、八处文档同步、commit/push 由维护侧做**（本轮约定）；执行方只需确认 `git status` 里没有不该提交的内容。
 
 ---
 
@@ -239,7 +235,7 @@ sha256sum "$RUN"/arms/two/logs/g1_tracking/*/model_52998.pt
 5. 主探针 n = 10，写出完成度均值、k/10、CP 95% 下界、MPKPE、root。
 6. 明确给出 (T)/(S)/(M)/(X) 标签 + Δ 数值 + 判据引用。
 7. 结论里写了「完成度只反映 20 s 内不终止；终止只看 z」与「单训练 seed」两条限制。
-8. 结果已贴给智能体（文档同步与 push 由智能体完成）。
+8. 结果已交回维护侧（文档同步与 push 由维护侧完成）。
 
 ---
 
@@ -247,10 +243,10 @@ sha256sum "$RUN"/arms/two/logs/g1_tracking/*/model_52998.pt
 
 | 现象 | 原因 | 处理 |
 |---|---|---|
-| `[ERR] RUN 不能是 runs 本身` | RUN 设成了 runs | 用步骤 2 的完整目录名 |
+| `[ERR] RUN 不能是 runs 本身` | RUN 设成了 runs | 用步骤 1 的完整目录名 |
 | `[ERR] 找不到 ckpt` | 训练没跑或跑在别的 run | 先跑 train，或确认 LAB32_RUN 一致 |
 | `[ERR] ckpt 只到 iter 50001…` | 只跑过冒烟或训练被中断 | 重跑 train（自动续训） |
-| gate FAIL | 80–120 s 这段穿地超过 20 mm | 停，把 `[gate]` 行贴给智能体，不要训练 |
+| gate FAIL | 80–120 s 这段穿地超过 20 mm | 停，把 `[gate]` 行交回维护侧，不要训练 |
 | OOM / CUDA out of memory | 4096 envs 在 6 GB 上满载 | 关浏览器/其他 CUDA 进程；不要减小 envs |
 | 某格一直 skip | 已有 summary.json | 想重跑就 `LAB32_FORCE=1` 再跑 eval |
 | 判定显示 `(X) 无效` | 自检门 FAIL | 先看自检窗的 summary.json，别解读主探针 |
@@ -281,12 +277,12 @@ sha256sum "$RUN"/arms/two/logs/g1_tracking/*/model_52998.pt
 
 ## 7 结果
 
-> 2026-11-30 16:15 用户交回 `lab32_twoseg.md` 与 README，本节由智能体填。
+> 2026-11-30 交回 `lab32_twoseg.md` 与 README，本节由维护侧填写。
 
 ### 7.1 时间线
 
-- 12:32 build 完成、训练启动；15:08 存 `model_52998.pt`，训练墙钟 **9615 s（2 h 40 min）**。
-- 15:22 eval 启动、15:39 结束，25 次评估 **1117 s（18 min 37 s）**。
+- build 完成、训练启动；存 `model_52998.pt`，训练墙钟 **9615 s（2 h 40 min）**。
+- eval 启动并结束，25 次评估 **1117 s（18 min 37 s）**。
 - 总 **≈3 h 05**（讲义估 1 h 50；训练单 iter 3.35 s，LAB31 约 1.9 s，慢 1.7 倍，原因未查）。
 
 ### 7.2 协议核对
@@ -340,4 +336,4 @@ sha256sum "$RUN"/arms/two/logs/g1_tracking/*/model_52998.pt
 
 ### 7.8 文档动作
 
-- REPORT §2.5.26 + §3 第 22 条 + §4 第 22 条、D48、STATE 新节、PLAN 勾选与实测、ARTIFACT_INDEX 新节、README 结果行、本讲义 §7、预测参考回答、run README 10 节。
+- REPORT §2.5.26 + §3 第 22 条 + §4 第 22 条、D48、STATE 新节、PLAN 勾选与实测、ARTIFACT_INDEX 新节、README 结果行、本讲义 §7、run README 10 节。

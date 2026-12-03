@@ -1,6 +1,6 @@
 # LAB24 讲义：摩擦档强度扫描（为什么放宽摩擦上界，以及怎么暂停续训）
 
-> 目标读者：你（项目作者）。本讲义自足：只凭这一份就能做完实验并判定通过。
+> 目标读者：本项目的实验执行方。本讲义自足：只凭这一份即可完成实验并判定通过。
 > 前置：LAB23（D37）已完成——三档单因素臂里只有摩擦档降 -x 失败率，但代价是「漂移式不倒地」。
 
 ## 0. 先看清楚要回答什么
@@ -68,11 +68,7 @@ ls runs/20261122-003-lab23-dr-ablation/arms/fric/logs/g1_tracking/
 预期：HEAD 是 `353e29d`（或更新）；显存已用 < 1 GB；sha 以 f1bc404f 开头、以 f22319 结尾；
 LAB23 fric 的 ckpt 目录里有 model_52998.pt（f14 臂要复用它）。
 
-### 步骤 1：写预测（5 min，先写再看数）
-
-打开 `docs/learning/LAB24-prediction.md`，把 5 道题答完再继续。别在后面的步骤里回来改。
-
-### 步骤 2：建 run 目录 + README 骨架（3 min）
+### 步骤 1：建 run 目录 + README 骨架（3 min）
 
 ```bash
 RUN=runs/20261123-001-lab24-fric-scan
@@ -95,7 +91,7 @@ ls "$RUN"
 
 自检：`ls runs/*.md runs/*.json` 必须无输出（否则 RUN 写错了）。
 
-### 步骤 3：训练（可暂停，≈3 h 20 min）
+### 步骤 2：训练（可暂停，≈3 h 20 min）
 
 ```bash
 cd /home/overlume/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
@@ -135,7 +131,7 @@ grep -n "foot_friction" -A3 runs/20261123-001-lab24-fric-scan/arms/f20/logs/g1_t
 
 应看到 ranges 为 [0.2, 2.0]；同时核对 base_com 是 ±0.025/0.05/0.05、encoder_bias 是 ±0.01。
 
-### 步骤 4：评估（可暂停，≈1 h 45 min）
+### 步骤 3：评估（可暂停，≈1 h 45 min）
 
 ```bash
 LAB24_RUN=runs/20261123-001-lab24-fric-scan bash scripts/lab24_fric_scan.sh eval
@@ -150,7 +146,7 @@ LAB24_RUN=runs/20261123-001-lab24-fric-scan bash scripts/lab24_fric_scan.sh eval
 LAB24_RUN=runs/20261123-001-lab24-fric-scan LAB24_ARMS=f14 bash scripts/lab24_fric_scan.sh eval
 ```
 
-### 步骤 5：出表 + 图 + 读数顺序（2 min）
+### 步骤 4：出表 + 图 + 读数顺序（2 min）
 
 ```bash
 LAB24_RUN=runs/20261123-001-lab24-fric-scan bash scripts/lab24_fric_scan.sh report
@@ -171,20 +167,20 @@ environment/.venv/bin/python scripts/lab24_report.py --run runs/20261123-001-lab
 4. 最后看三型计数（擦边/漂移/退让）：k 降但漂移没降 = 只是换了失败方式。
 5. p 值只写逐遍 20 vs 20 的 Fisher（三位有效数字），不写池化 p。
 
-### 步骤 6：文档同步（15 min，八处）
+### 步骤 5：文档同步（15 min，八处）
 
 把实测数据填进本文件 §7，然后：
 
 1. `runs/20261123-001-lab24-fric-scan/README.md` 填全（结果/判读/局限/文件清单）。
 2. `docs/REPORT.md`：新增 §2.5.16（表 + 判读 + 图）插在 `## 3. 关键发现` 之前；§3 加一条；§4 加局限。
 3. `docs/DECISIONS.md`：新增 D38（摩擦上界是否杠杆、判据、下一步）；D37 末尾加补注。
-4. `docs/STATE.md`：头部「最后更新」与「当前阶段」；末尾新增「## LAB24 结果…当前事实以此为准」。
+4. `docs/STATE.md`：头部日期与「当前阶段」；末尾新增「## LAB24 结果…当前事实以此为准」。
 5. `docs/PLAN.md`：把 LAB24 行标 [x] 并写实测。
 6. `docs/ARTIFACT_INDEX.md`：新增「## 2026-11-23（LAB24 摩擦档扫描）」节。
 7. `README.md` 结果表加一行「摩擦档强度扫描」。
 8. `docs/handoffs/HANDOFF.md`（仅本地）：最新提交、最近进展、下一步。
 
-### 步骤 7：提交并 push（5 min）
+### 步骤 6：提交并 push（5 min）
 
 ```bash
 git add README.md docs runs/20261123-001-lab24-fric-scan outputs/figures/lab24_fric_scan.png
@@ -225,13 +221,13 @@ bash /tmp/push_lab24.sh
 | 续训后 ckpt 名字不是 52998 | 手动改过 LAB24_TARGET_ITER | 别改，默认 52998 才对 |
 | 提示 `LAB24_RUN 不能是 runs 本身` | RUN 写成 runs | 用完整编号目录 |
 | 显存不足 / OOM | 有别的进程占卡 | nvidia-smi 看清楚，关掉旧进程再续训 |
-| 某遍 recovery.json 在但种子不全 | 上次判分被中断 | 删掉该遍 recovery.json 再跑 eval（种子按 summary.json 跳过） |
+| 某遍 recovery.json 在但种子不全 | 上次判定被中断 | 删掉该遍 recovery.json 再跑 eval（种子按 summary.json 跳过） |
 | 图标题是方框 | matplotlib 默认字体没有中文 | 图标题用 ASCII；md 标题用 --title |
 
 ## 5. 五个坑
 
-1. **RUN 写成 runs**：会把 README/表/图直接摊在 runs 根目录（2026-11-20 踩过）。脚本有护栏，你也要看目录名里有没有编号。
-2. **把 pretrained 里的副本当训练产物**：热启动权重会被复制到 `logs/g1_tracking/pretrained/`，它不是本臂训练结果（2026-11-21 踩过，D34-a）。脚本已 grep 掉，但你核对 sha 时也要看路径。
+1. **RUN 写成 runs**：会把 README/表/图直接摊在 runs 根目录（2026-11-20 踩过）。脚本有护栏，仍需看目录名里有没有编号。
+2. **把 pretrained 里的副本当训练产物**：热启动权重会被复制到 `logs/g1_tracking/pretrained/`，它不是本臂训练结果（2026-11-21 踩过，D34-a）。脚本已 grep 掉，但核对 sha 时也要看路径。
 3. **把三遍当 60 个独立样本**：重复测量会虚低 p。按 D35 报逐遍 20 vs 20。
 4. **只看 k 就宣布「变强」**：LAB23 的 fric 是 10% 但漂移 81 cm。判据必须同时满足 k ≤10% 与 root ≤40 cm。
 5. **train.log 进 git**：约 0.9 GB/臂。commit 前一定看 `git status --short`。
@@ -241,7 +237,7 @@ bash /tmp/push_lab24.sh
 - **f20 或 f30 同时满足 k ≤10% 与 root ≤40 cm** → 「能站住又跟得住」的组合：写进 D38，LAB25 用该点 ±1 档确认 + ny_j60 复测 20 种子。
 - **k 都 ≤10% 但 root 仍在 60–80 cm** → 摩擦上界不是杠杆，换轴：固定上界 1.4、把**下界**往 0.1 / 0.05 收（更滑的地面），或直接转 P7（观测加世界系根位置/速度）。
 - **f30 训练崩（motion_end 暴跌、不收敛）** → 记事故，降为 0.2–2.5 再试一次；不要改评估口径。
-- **f14 自检差 ≥2 个种子（如 4/60）** → 先查复用的是不是 LAB23 fric 的 ckpt（sha 603fe363…f9e945）与种子集，别急着怀疑判分；差 1 个种子（5/60）是 D28 的正常翻转。
+- **f14 自检差 ≥2 个种子（如 4/60）** → 先查复用的是不是 LAB23 fric 的 ckpt（sha 603fe363…f9e945）与种子集，别急着怀疑判定；差 1 个种子（5/60）是 D28 的正常翻转。
 
 ## 7. 结果（2026-11-24 落盘）
 

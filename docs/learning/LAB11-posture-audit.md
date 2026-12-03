@@ -13,7 +13,7 @@ M5 报告里，12 格粗扫 + 5 档细化一共 80 次评估，写的是"终止/
 
 于是问题变成：**41 次提前终止里，到底多少次是真的姿态崩了？** 如果大部分是"还站着但误差超阈值"，那报告里"高推力 → 全部失稳"的说法就站不住。
 
-## 2 判据（脚本已经写好，你只读不改）
+## 2 判据（脚本已就绪，只读不改）
 
 `scripts/m5_posture_audit.py` 对每个 rollout 只取**第一次 reset 之前**的帧，算两个量：
 
@@ -34,19 +34,7 @@ M5 报告里，12 格粗扫 + 5 档细化一共 80 次评估，写的是"终止/
 
 脚本每次运行都会拿这 4 例自检（`py_j30` s101、`py_j60` s101、`py_j27` s103 应为 collapse，`py_j27` s101 应为 survived），不一致就返回非零——这是防止"改了判据却没发现"的护栏。
 
-## 3 先写预测（别偷看 canonical 结果）
-
-写到 `docs/learning/LAB11-prediction.md`，再跑命令：
-
-**Q1** 80 次 rollout 里，`survived` / `collapse` / `upright_trip` 各占多少？（给个量级，比如 40/20/20）
-
-**Q2** 41 次提前终止里，哪一类方向最容易变成 `collapse`？为什么？
-
-**Q3** 120 N·s（3.60 m/s）这种最强推力，复位那一刻机器人更可能"已经倒了"还是"还站着"？为什么？
-
-**Q4** 如果 `upright_trip` 占多数，M5 报告里"高推力下全部终止 = 全部失稳"这句话要怎么改？
-
-## 4 跑
+## 3 跑
 
 **A. 复现 canonical（应该和 README 完全一致）**
 
@@ -67,14 +55,14 @@ sed -n '1,50p' runs/20261118-003-posture-audit/posture_audit.md   # 总计 + 视
 sed -n '50,140p' runs/20261118-003-posture-audit/posture_audit.md  # 逐次明细
 ~~~
 
-## 5 怎么读（顺序不要乱）
+## 4 怎么读（按顺序）
 
 1. 先看**总计**：三类各多少。这一行就决定了后面所有话该怎么说。
 2. 再看**视频校验表**：4 例必须全"一致"，否则脚本判据不可信。
 3. 再看**分格表**的 collapse 列：哪些格出现了真倒？只有 +y 吗？
 4. 最后看**逐次明细**里的 `dt_after_push`（推后多久复位）：如果某格是 0.14–0.30 s，那它几乎不可能已经倒地——人形从站立到倒地需要约 0.4–0.8 s。
 
-## 6 常见坑
+## 5 常见坑
 
 | 坑 | 说明 |
 | --- | --- |
@@ -84,13 +72,13 @@ sed -n '50,140p' runs/20261118-003-posture-audit/posture_audit.md  # 逐次明�
 | 只信阈值 | 8 cm / 13° 是操作阈值；+y 60 的 14.7° 与 `upright_trip` 的 11.4° 只差 3°，边界格要复数种子看 |
 | 以为这步能回答"倒没倒" | 只能回答"复位那一刻姿态崩没崩"；"之后会不会倒"需要 LAB12 的 `--ignore-terminations` 恢复实验 |
 
-## 7 通过标准
+## 6 通过标准
 
-- [ ] 自己那份 `scratch/lab11-repro/posture_audit.csv` 与 canonical 逐行一致（`REPRODUCED`）
+- [ ] `scratch/lab11-repro/posture_audit.csv` 与 canonical 逐行一致（`REPRODUCED`）
 - [ ] 能说出三类各多少次，并指出 collapse 只出现在哪些格
-- [ ] 四道预测题都答了，且能说出 Q3 的物理理由（倒地需要时间；0.14–0.30 s 不足以倒下）
+- [ ] 能说出"倒地需要时间"这条物理理由：0.14–0.30 s 不足以倒下（对应逐次明细里的 `dt_after_push`）
 - [ ] 能用一句话说清"终止 ≠ 倒地"，并给出改进方向（放宽终止 / 跑恢复段）
 
-## 8 结果记录
+## 7 结果记录
 
-跑完后把你的判分写进 `docs/learning/LAB11-prediction.md` 末尾（我判），并把 canonical 的路径记到 `docs/PLAN.md` 的 M5 行。canonical 结果已经在 [runs/20261118-003-posture-audit/README.md](runs/20261118-003-posture-audit/README.md) 里，含完整分格表与局限。
+canonical 的路径记到 `docs/PLAN.md` 的 M5 行。canonical 结果在 [runs/20261118-003-posture-audit/README.md](runs/20261118-003-posture-audit/README.md) 里，含完整分格表与局限。

@@ -95,11 +95,7 @@ environment/.venv/bin/python -c "import numpy as np; d=np.load('data/processed/l
 - dance1 帧数必须是 **6574**（= 131.5 s @ 50 fps）。不是这个数就去查数据版本。
 - nvidia-smi 至少留 3 GB 空闲（只评估，不需要 4096 envs）。
 
-### 步骤 1：写预测（≈5 min）
-
-打开 docs/learning/LAB28-prediction.md，5 题都先写死数字，**跑之前**提交。
-
-### 步骤 2：建 run 目录 + README 骨架（≈2 min）
+### 步骤 1：建 run 目录 + README 骨架（≈2 min）
 
 ```bash
 RUN=runs/20261126-001-lab28-window-curve
@@ -119,7 +115,7 @@ ls "$RUN"
 
 自检：`ls "$RUN"` 只应看到 README.md；`ls runs/*.md` 不应有输出（runs 根目录不能有文件）。
 
-### 步骤 3：Part A 生成 6 个窗口（≈1 min）
+### 步骤 2：Part A 生成 6 个窗口（≈1 min）
 
 ```bash
 LAB28_RUN=runs/20261126-001-lab28-window-curve bash scripts/lab28_window_curve.sh build
@@ -141,9 +137,9 @@ for f in sorted(glob.glob("data/processed/dance1_*s_20s_gfix.npz")):
 PY
 ```
 
-应该是 6 个文件、每个 (1000, 29) 或 (999, 29)、≈20 s。**任何一个 [gate] FAIL 就停下**（把那一行发我），不要带病往下跑。
+应该是 6 个文件、每个 (1000, 29) 或 (999, 29)、≈20 s。**任何一个 [gate] FAIL 就停下**（记录该行），不要带病往下跑。
 
-### 步骤 4：Part B 评估 120 次（≈75 min，可中断）
+### 步骤 3：Part B 评估 120 次（≈75 min，可中断）
 
 ```bash
 LAB28_RUN=runs/20261126-001-lab28-window-curve bash scripts/lab28_window_curve.sh run \
@@ -160,7 +156,7 @@ ls runs/20261126-001-lab28-window-curve/eval/m4 runs/20261126-001-lab28-window-c
 find runs/20261126-001-lab28-window-curve/eval -name summary.json | wc -l    # 必须是 120
 ```
 
-### 步骤 5：出表、读数（≈10 min）
+### 步骤 4：出表、读数（≈10 min）
 
 ```bash
 bash scripts/lab28_window_curve.sh report
@@ -178,20 +174,20 @@ cat runs/20261126-001-lab28-window-curve/lab28_curve.md
 
 图：outputs/figures/lab28_window_curve.png（左：完成度曲线；右：存活帧）。
 
-### 步骤 6：填 README + 同步 8 处文档（≈20 min）
+### 步骤 5：填 README + 同步 8 处文档（≈20 min）
 
 按顺序改（细则见 docs/handoffs/HANDOFF.md §8）：
 
 1. runs/20261126-001-lab28-window-curve/README.md：填结果、判读（属于 A/B/C）、局限。
 2. docs/REPORT.md：在 §2.5.21（LAB27）之后新增「### 2.5.22 窗口距离曲线」；「## 3. 关键发现」加一条；「## 4. 局限」加一条。
 3. docs/DECISIONS.md：末尾新增 D44（判读 + 决定）。
-4. docs/STATE.md：头部「最后更新」+ 当前阶段句；末尾新增「## LAB28 结果」。
+4. docs/STATE.md：头部日期 + 当前阶段句；末尾新增「## LAB28 结果」。
 5. docs/PLAN.md：LAB28 打勾 + 一行实测。
 6. docs/ARTIFACT_INDEX.md：新增「## 2026-11-26（LAB28 窗口距离曲线）」。
 7. README.md：结果表加一行。
-8. 本讲义 §7 填实测；docs/learning/LAB28-prediction.md 写判分 + 参考回答。
+8. 本讲义 §7 填实测。
 
-### 步骤 7：提交并推送
+### 步骤 6：提交并推送
 
 ```bash
 git add -A
@@ -217,7 +213,7 @@ GIT_TERMINAL_PROMPT=0 git -c 'credential.helper=!"/mnt/c/Program Files/Git/mingw
 
 | 现象 | 原因 | 怎么办 |
 |---|---|---|
-| build 打印 [gate] FAIL | 该窗口穿地超 20 mm | 记下窗口起点发我；不要改阈值硬跑 |
+| build 打印 [gate] FAIL | 该窗口穿地超 20 mm | 记下窗口起点并停下；不要改阈值硬跑 |
 | 某窗口 20 s 生成失败 | 源数据不足 20 s（100 s 窗口只剩 31.5 s，没问题；120 s 没排） | 检查 --start-s 与 --dur-s |
 | eval 里出现 [ERR] … 失败 | 显存/EGL 偶发 | 重跑同一条命令，已完成的会跳过 |
 | summary.json 只有 118 个 | 中途 Ctrl-C | 重跑 run，缺的会补 |

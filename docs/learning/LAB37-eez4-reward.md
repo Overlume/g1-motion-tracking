@@ -97,22 +97,22 @@ bash scripts/lab37_reward.sh report
 
 预期：首行 **奖励项核验：PASS**（mpkpe weight 1.0 / scale_cm 20.0；ee_z weight **4.0** / scale_m 0.25；terminations 无 error_budget），然后四臂主表（far / reward / eez(w1.0) / eez4(w4.0)）、训练窗 / held-out、逐种子、判定；产物 `$LAB37_RUN/lab37_quality.md|json|png`。
 
-### 2.6 填 README 并交回（5 min）
+### 2.6 填 README 与归档（5 min）
 
-把 `$LAB37_RUN/lab37_quality.md` 的 **§1 主表 + §4 判定**贴进 `$LAB37_RUN/README.md` 的 §4/§5，写一句你的读法。然后把 `report` 完整终端输出贴回给我（含奖励核验那行）。
+把 `$LAB37_RUN/lab37_quality.md` 的 **§1 主表 + §4 判定**贴进 `$LAB37_RUN/README.md` 的 §4/§5，写一句读法。`report` 完整终端输出归档到 §7（含奖励核验那行）。
 
 ## 3 每步自检
 
 | 步骤 | 必看 | 不对就停 |
 |---|---|---|
-| 2.1 | `git status` 为空、`$LAB37_RUN` 打对 | 有未提交改动：先问 |
-| 2.2 | 5 个 sha + 热启动 sha + 两项奖励（w 4.0） | `缺数据`：不要自己重跑 LAB27 |
+| 2.1 | `git status` 为空、`$LAB37_RUN` 打对 | 有未提交改动：先暂停核对 |
+| 2.2 | 5 个 sha + 热启动 sha + 两项奖励（w 4.0） | `缺数据`：先停下报告，不要重跑 LAB27 |
 | 2.3 | `权重 4.00`、两项都在、无 `error_budget` | 权重还是 1.00 = 跑错脚本（lab36_reward.sh） |
 | 2.3 | `Episode_Reward/motion_ee_z_l1` 约为 LAB36 的 4 倍量级（−0.4 上下） | 仍 −0.1 = 权重没生效，查 env.yaml |
 | 2.4 | ckpt `model_52998.pt`、25 个目录 | 只到 52997：再跑一次 eval |
 | 2.5 | `奖励项核验：PASS`（含 weight 4.0） | FAIL：查 `env.yaml` 的 `rewards.motion_ee_z_l1.weight` |
 
-## 4 判分规则
+## 4 判定规则
 
 1. 核协议：`env.yaml` 里 `motion_mpkpe_l1`（1.0 / 20.0）与 `motion_ee_z_l1`（**4.0** / 0.25）、terminations 与 far 相同、3 段 packed、3000 iter × 4096 envs × seed 0、热启动 sha、ckpt sha。
 2. 核自检门（w000/w100 完成度 ≥ 0.95、w100 QC@20 ≥ 0.60）：不过就是 (X)。
@@ -135,7 +135,7 @@ bash scripts/lab37_reward.sh report
 4. **把 Episode_Reward 当主尺**：它只是训练信号；主尺是完成度 / QC@20 / TTFB / MPKPE / root。
 5. **跨天换 RUN 名**：eval 全部重跑且文档对不上。
 
-## 7 实测（2026-12-02 跑完，判定 X）
+## 7 实测（2026-12-02，判定 X）
 
 | 指标（w040 × 101–110） | far | reward（LAB35） | eez（LAB36） | **eez4（本格）** |
 |---|---|---|---|---|
@@ -149,7 +149,7 @@ bash scripts/lab37_reward.sh report
 
 逐种子配对：eez4 − eez **−0.006**（1/10 为正）、eez4 − reward +0.008（8/10）、eez4 − far **−0.313**（0/10）。判定 **(X)**：w100 完成度 0.108 < 0.95、QC@20 0.037 < 0.60。
 
-### 7.1 讲评：为什么 (X)，而不是「主探针变好 = 成功」（四条）
+### 7.1 分析：为什么 (X)，而不是「主探针变好 = 成功」（四条）
 
 1. **训练期就已经塌了**：Mean episode length 287–322 → **143–159 步**、Mean reward 11.7–13.5 → **4.65–5.31**、`ee_body_pos` 终止 0.67–0.88 → **12.2–12.8/iter**。策略大部分时间在 3 s 内被砍，学不到长视界。
 2. **快片段更早顶线**：w100 的 5 个种子全部在 **1.06–2.16 s** 被 `ee_body_pos` 终止（13–16 次 reset/段），诊断是 **left_wrist_yaw_link** 0.244–0.250 m @1.04–2.14 s（LAB36 是 5.7–6.0 s 的 right_wrist_yaw）。权重越大，行为反而更容易在快片段产生 z 尖峰。
@@ -167,7 +167,6 @@ bash scripts/lab37_reward.sh report
 1. `$LAB37_RUN/lab37_quality.md` 有四臂主表、训练窗 / held-out、逐种子、判定（标签 + 理由）。
 2. `report` 首行奖励核验 **PASS**（含 weight 4.0）。
 3. `$LAB37_RUN/README.md` 已贴主表与判定。
-4. 你把 `report` 完整输出贴回，并回答预测题（`docs/learning/LAB37-prediction.md`）。
-5. 没有手改 `lab37_quality.json` / `metrics.csv` / `env.yaml`。
+4. 没有手改 `lab37_quality.json` / `metrics.csv` / `env.yaml`。
 
-五项齐了才算跑完；我按 §4 判分、出 D53、同步文档并 push。
+四项齐了才算跑完；判定按 §4 出 D53，并同步文档。

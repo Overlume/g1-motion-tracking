@@ -1,8 +1,8 @@
 # LAB12 — 关掉终止之后：那 31 次"站着被判罚"到底倒没倒
 
-> 前置：LAB11（姿态审计）。你已经知道 80 次扰动评估里，**survived 39 / collapse 10 / upright_trip 31**，
+> 前置：LAB11（姿态审计）。80 次扰动评估里，**survived 39 / collapse 10 / upright_trip 31**，
 > 而 collapse 全部出现在 +y（侧向），upright_trip 则散在 +x 120、−x 60、−x 120、+y 120、−y 60、−y 120 六格。
-> 你也已经看到限制：姿态审计只能看**复位前 0.4 s**的那一帧姿态，因为 M5 的评估开着 termination，
+> 限制：姿态审计只能看**复位前 0.4 s**的那一帧姿态，因为 M5 的评估开着 termination，
 > 推后 0.14–1.22 s（中位 0.22 s）就被复位了，**之后再发生什么，数据里没有**。
 
 ## 0. 一句话
@@ -21,7 +21,7 @@ M5 的结论目前有两层，可信度不同：
 | **upright_trip = 站着但被判定出局** | 复位前姿态仍接近参考 | 中：只说明"复位那一刻还站着"，不说明"后来站住了" |
 
 第三行就是缺口。评估脚本在终止时 break 并复位，机器人被"掐断"在推后 0.2 s 左右，
-我们既不能说它倒了，也不能说它稳住了。D21 因此只允许把 upright_trip 写成"误差判罚，结局未知"。
+既不能说它倒了，也不能说它稳住了。D21 因此只允许把 upright_trip 写成"误差判罚，结局未知"。
 
 LAB12 用 --ignore-terminations 把这个缺口补上。
 
@@ -29,7 +29,7 @@ LAB12 用 --ignore-terminations 把这个缺口补上。
 
 | 项 | 值 |
 | --- | --- |
-| 策略 | 自己的 M4 策略 model_52998.pt（4096 env × 3000 iter，weight 1.5） |
+| 策略 | M4 策略 model_52998.pt（自训，4096 env × 3000 iter，weight 1.5） |
 | 动作 | data/processed/fight1_s3_000s_20s.npz（训练目标片段，in-distribution） |
 | 格（6 个） | px_j120、nx_j60、nx_j120、py_j120、ny_j60、ny_j120（M5 里出现 upright_trip 的全部格） |
 | 种子 | 101–105（与 M5 / LAB11 完全相同的种子） |
@@ -40,7 +40,7 @@ LAB12 用 --ignore-terminations 把这个缺口补上。
 
 **注意：termination 关掉不等于不会结束。** eval_tracking.py 里还有一层独立的 fall 判据
 （骨盆高度 < 0.15 m 连续 5 步 → 打印 FALL 并 break）。真的平躺下去时数据会在倒地那一刻结束，
-t_end 就是摔倒时刻——这层我们**故意保留**，它是"确定倒了"的硬证据。
+t_end 就是摔倒时刻——这层在本实验里**故意保留**，它是"确定倒了"的硬证据。
 
 ## 3. 三类判定怎么算
 
@@ -57,11 +57,9 @@ t_end 就是摔倒时刻——这层我们**故意保留**，它是"确定倒了
 | down | 崩了没起来（含直接触发 fall 判据） | fall 命中，或崩溃成立 + 末尾未恢复 |
 
 **为什么末尾要取"可用数据的最后 0.5 s"而不是固定 11.2 s**：fall 命中会 break，数据在 9 s 左右就断了，
-拿 11.2 s 的窗口去取平均只会得到 nan。这一条我在自测里踩过一次，已修。
+拿 11.2 s 的窗口去取平均只会得到 nan。这一条在自测中踩过一次，已修。
 
 ## 4. 操作步骤
-
-先写预测（第 5 节）到 docs/learning/LAB12-prediction.md，然后：
 
 ~~~bash
 cd /home/overlume/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
@@ -92,21 +90,7 @@ bash scripts/lab12_recovery.sh show
 LAB12_CELLS="py_j120" LAB12_SEEDS="101" bash scripts/lab12_recovery.sh run
 ~~~
 
-## 5. 先预测再实测（写进 docs/learning/LAB12-prediction.md）
-
-对着 LAB11 的表填，**不要改答案**：
-
-**Q1.** 30 次里 stable / transient / down 各多少次？（三类之和 = 30）
-
-**Q2.** 六个格里，哪一格最可能出现 transient（崩了又恢复）？给一个格名，并说理由。
-
-**Q3.** py_j120 与 nx_j120 这两格，谁的 t_end（数据结束时刻：倒下或跑完）更早？大约差多少秒？
-
-**Q4.** 这一步能不能检验"侧向支撑窄，所以 +y 更脆"这个解释？如果能，需要看到什么结果；如果不能，缺的是什么？
-
-**Q5（选做）.** 如果 6 格全部 down 且 t_end 都落在 8.2–9.5 s，M5 那张"阈值排序"表还有多少信息量？
-
-## 6. 跑完按这个顺序读
+## 5. 跑完按这个顺序读
 
 1. **先看 recovery.md 汇总表**：三类计数。stable 多 → D21 偏保守，upright_trip 多数确实站住了；
    down 多 → 31 次里多数只是"没撑到复位那一刻"的延迟倒地，M5 的"抗扰"表述要再收紧。
@@ -117,7 +101,7 @@ LAB12_CELLS="py_j120" LAB12_SEEDS="101" bash scripts/lab12_recovery.sh run
 4. **最后看 transient 的存在性**：只要出现一次"崩了又站回来"，就说明策略有恢复能力，
    M5 的"没有踉跄后站稳"要限定为"在 0.2 s 复位窗口内看不到恢复"。
 
-## 7. 常见坑
+## 6. 常见坑
 
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |
@@ -128,14 +112,14 @@ LAB12_CELLS="py_j120" LAB12_SEEDS="101" bash scripts/lab12_recovery.sh run
 | metrics.csv 只有 5–6 秒数据 | 该 rollout 推后不久就 fall 了（正常） | 这正是 down 的证据，不是 bug |
 | 别拿这些 run 的 root_err 做对比 | 数据在倒地时刻就断了，分母不一样 | 只看三类判定与 t_end |
 
-## 8. 通过标准
+## 7. 通过标准
 
 - [ ] 30 个 rollout 全部产出 metrics.csv + summary.json（6 格 × 5 种子）
 - [ ] recovery.md 汇总表三类计数之和 = 30
 - [ ] 每个 down 都标了 fall 是/否，且 fall=是 的 rollout 骨盆最低值 < 0.15 m
-- [ ] 能回答 Q1–Q5，且 Q1 的误差能说清错在哪一步（把 down 估多了还是 transient 估多了）
+- [ ] 三类计数都能从数据里读出来，且能与 §3 的判定条件逐条对上
 
-## 9. 自测记录（智能体，非本次结果）
+## 8. 自测记录（非本次结果）
 
 写脚本时用 2 个格各 1 个种子跑通全流程（scratch/lab12-selftest，gitignored）：
 
@@ -145,4 +129,4 @@ LAB12_CELLS="py_j120" LAB12_SEEDS="101" bash scripts/lab12_recovery.sh run
 | nx_j120 | 101 | down | 是 | 9.18 | 0.089 | 149.7° | +0.474 m |
 
 两例都在推后约 1 s 内真的平躺下去。**这只是 2 个样本，不能当结论**，但足以说明：
-关掉 termination 后，"站着被判罚"的格很可能并不真的站得住。你的 Q1 请认真估。
+关掉 termination 后，"站着被判罚"的格很可能并不真的站得住。

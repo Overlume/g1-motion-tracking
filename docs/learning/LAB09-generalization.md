@@ -20,14 +20,7 @@ M4 的 3.90 cm 是在**训练用的那个 20 s 片段**上测的。而训练把�
 
 两条策略各测这三格：官方 `scratch/model_49999.pt`（通用预训练）与 M4 的 `model_52998.pt`（3000 iter 特化）。
 
-## 3. 先预测（写进 docs/learning/LAB09-prediction.md）
-
-1. M4 策略在 S3 120–140 s 上的完成度会是多少？（0–1 之间给个数）依据是什么？
-2. 在未见片段 S2 上，官方策略与 M4 策略谁存活更久？为什么？
-3. 会出现“root 误差很小但完成度也很小”的格子吗？如果会，那个 root 误差说明了什么？
-4. 如果 held-out 完成度只有 0.1，M4 的 3.90 cm 应该怎么写进报告才算诚实？
-
-## 4. 操作（两条命令）
+## 3. 操作（两条命令）
 
 ```bash
 bash scripts/lab09_generalization_probe.sh run      # 6 组合 × 5 种子 = 30 次评估，约 20 min
@@ -36,9 +29,9 @@ bash scripts/lab09_generalization_probe.sh report   # 出 generalization.md / .j
 
 产物：`runs/YYYYMMDD-NNN-lab09-generalization/`，每个组合一个目录（`official_train/seed101…105/`），另有 `params.txt`（两个 ckpt 的 sha、片段、种子、真实墙钟）。
 
-训练期间不要跑；评估本身很轻（约 1 GiB 显存），可以边看 `tail -f` 边干别的。
+训练期间不要跑；评估本身很轻（约 1 GiB 显存），可以边看 `tail -f` 边做别的事。
 
-## 5. 读表规则（和 D17 一致）
+## 4. 读表规则（和 D17 一致）
 
 | 看到什么 | 怎么读 |
 | --- | --- |
@@ -47,19 +40,18 @@ bash scripts/lab09_generalization_probe.sh report   # 出 generalization.md / .j
 | 完成度低但 root 误差小 | 不是“准”，是“没动”——典型的假指标 |
 | 终止原因全是 `ee_body_pos` | 四肢偏离参考位置超过阈值：运动节律/幅度不匹配 |
 
-## 6. 通过标准
+## 5. 通过标准
 
 - [ ] `generalization.md` 里 6 行都在，且每行 N=5。
-- [ ] 你能说出 train 与 heldout 的完成度差了多少。
-- [ ] 你能用一句话解释“完成度 0.016 的那一行 root 误差 3.06 cm 为什么不能引用”。
-- [ ] 你的预测文档里 Q1 的数字与实际差多少。
+- [ ] 记录 train 与 heldout 的完成度差了多少。
+- [ ] 用一句话解释“完成度 0.016 的那一行 root 误差 3.06 cm 为什么不能引用”。
 
-## 7. 之后
+## 6. 之后
 
 - 这组数字直接进 M6 报告的“泛化”一节，与 M4 的 in-distribution 数字并列。
 - M5（torso_link 受控扰动）用 **M4 的 model_52998** 作为被扰对象，同时保留官方策略作对照；结论必须写成“对特化策略的扰动”。
 
-## 8. 结果（2026-11-17，用户执行，`runs/20261117-004-lab09-generalization`）
+## 7. 结果（2026-11-17 实测，`runs/20261117-004-lab09-generalization`）
 
 | 策略 | 片段 | 完成度 | reset 中位 | 最长段 s | root cm |
 | --- | --- | --- | --- | --- | --- |
@@ -72,6 +64,4 @@ bash scripts/lab09_generalization_probe.sh report   # 出 generalization.md / .j
 
 † reset 过多，误差作废（D17 规则 3）。
 
-**判分**：Q1 数值对（但依据是借用探索数据，不算独立预测）；Q2 对（0.50 vs 0.26 s，但两者都远低于 1 s，只是“残余泛化的相对差”）；Q3 对（reset 反复把机器人丢回片头 → root 小是假象）；Q4 方向对，但补上 in-distribution 标注与 held-out 数字才算诚实表述。
-
-**要点**：完成度 0.999 → 0.101 就是“记住了这个窗口”的直接证据；官方在训练片段上 0.333 / 82.83 cm，说明通用策略在 S3 上会跑偏到 80 cm 才被终止。
+**要点**：完成度 0.999 → 0.101 就是“记住了这个窗口”的直接证据；官方在训练片段上 0.333 / 82.83 cm，说明通用策略在 S3 上会跑偏到 80 cm 才被终止。held-out 与未见片段上 reset 反复把机器人丢回片头，root 误差因此偏小、不具参考性（§4 读表规则第 2、3 行，D17 规则 3）。

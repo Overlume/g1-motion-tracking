@@ -45,7 +45,7 @@
 - **f30 seed1**：k **≤2/20 且** root 中位 ≤40 cm = 3.0 档收益复现；**≥5/20** = 3.0 档也不稳。
 - **ny_j60**：**≤10/20** = 3.0 档也改 −y（新发现，与 D35/D37 冲突，要写清）；**11–15/20** = 部分；**≥16/20** = 不变（加固「只对 −x 有效」）。
 
-| 情形 | 你会看到 | 怎么写结论 |
+| 情形 | 预期观测 | 结论写法 |
 | --- | --- | --- |
 | **A（预期）** | f20 seed1 ≥9/20，f30 seed1 ≤2/20 | 「2.0 在两个训练 seed 上都是 50–65%，3.0 在两个上都是 0–3% → 非单调不是单次训练噪声」；仍不能叫定理（只有 2 个训练 seed × 2 个点） |
 | **B** | f20 seed1 ≤4/20 | 「同一 DR 设置的两次训练给出 65% 与 X% → 训练侧方差 ≥ 9 个种子，单 seed 的 DR 结论不可引用」；按 §6 加 seed2 |
@@ -82,13 +82,9 @@ git log --oneline -1
 git status --short
 ```
 
-期望：显存占用 <500 MiB；权重存在；sha 前 8 位 `f1bc404f`；最新提交 ≥ `6f35ed8`；工作树干净（除你刚写的预测）。
+期望：显存占用 <500 MiB；权重存在；sha 前 8 位 `f1bc404f`；最新提交 ≥ `6f35ed8`；工作树干净。
 
-### 步骤 1：写预测（5 min，先写再看数）
-
-打开 `docs/learning/LAB25-prediction.md`，把每题「你的答案」填好。不要跑完再改——判分看的是预测，不是事后解释。
-
-### 步骤 2：建 run 目录 + README 骨架（3 min）
+### 步骤 1：建 run 目录 + README 骨架（3 min）
 
 ```bash
 RUN=runs/20261124-001-lab25-converge
@@ -97,7 +93,7 @@ cat > "$RUN/README.md" <<'EOF'
 # LAB25 摩擦上界收敛（跨训练 seed + f30 的 −y 扩测）
 
 - 目的：判定 LAB24 的非单调（f20 = 65%）是单次训练不稳还是真效应；并测 3.0 档是否也改 −y。
-- 假设：（写完预测后填一句）
+- 假设：（开始前写一句）
 - 配置：f30 复用 LAB24 ckpt（sha 1119f986…455ba0）× ny_j60 / ny_j45；f20s1 / f30s1 重训（训练 seed 1，3000 iter、4096 envs、热启动 model_49999）→ nx_j60。
 - 命令：见 docs/learning/LAB25-converge.md §2。
 - 结果：（跑完填：两张表 + 判定属于 §0.4 哪一种）
@@ -109,7 +105,7 @@ ls runs/*.md runs/*.json
 
 自检：最后一条 `ls runs/*.md runs/*.json` **必须无输出**（有输出说明 RUN 写错、污染了 runs 根目录）。
 
-### 步骤 3：训练 + 评估 + 出表（一条命令，≈5 h 50）
+### 步骤 2：训练 + 评估 + 出表（一条命令，≈5 h 50）
 
 ```bash
 cd ~/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
@@ -140,7 +136,7 @@ grep -A3 "foot_friction" runs/20261124-001-lab25-converge/arms/f30s1/logs/g1_tra
 
 期望：ranges 分别是 (0.2, 2.0) 与 (0.2, 3.0)；同一文件里的 base_com 是 ±0.025/0.05/0.05、encoder_bias 是 ±0.01。
 
-### 步骤 4：评估进度自检（中间看一眼，不用等）
+### 步骤 3：评估进度自检（中间看一眼，不用等）
 
 如果上一步被打断，只补评估：
 
@@ -160,7 +156,7 @@ ls -d runs/20261124-001-lab25-converge/arms/*/perturb/rep*/recovery.json | wc -l
 LAB25_RUN=runs/20261124-001-lab25-converge LAB25_ARMS="f30ny60" bash scripts/lab25_dr_seed.sh eval
 ```
 
-### 步骤 5：出表 + 图 + 读数顺序（2 min）
+### 步骤 4：出表 + 图 + 读数顺序（2 min）
 
 ```bash
 LAB25_RUN=runs/20261124-001-lab25-converge bash scripts/lab25_dr_seed.sh report
@@ -175,27 +171,24 @@ sed -n '1,40p' runs/20261124-001-lab25-converge/lab25_converge.md
 4. **逐遍极差**：任何一遍与另两遍差 ≥4 个种子，结论里必须写「逐遍极差 X」；池化数只是中心估计。
 5. 最后写一句结论，必须是 §0.4 三种情形之一，**不许出现「略有改善」「基本一致」**。
 
-### 步骤 6：文档同步（15–20 min，九处）
+### 步骤 5：文档同步（15–20 min，八处）
 
 1. `runs/20261124-001-lab25-converge/README.md`：目的 / 协议核对 / 时间线 / 两张表 / 判读 / 局限 / 下一步。
 2. `docs/REPORT.md`：新增 `### 2.5.17`（插在 `## 3. 关键发现` 之前）；§3 新增第 13 条；§4 新增第 13 条。
 3. `docs/DECISIONS.md`：新增 **D39**（依据 / 实测 / 决定），并在 D38 末尾加一行补注。
-4. `docs/STATE.md`：头部「最后更新」与阶段句；末尾新增 `## LAB25 结果…` 节。
+4. `docs/STATE.md`：头部日期与阶段句；末尾新增 `## LAB25 结果…` 节。
 5. `docs/PLAN.md`：LAB25 那一条标 `[x]` 并补「实测」。
 6. `docs/ARTIFACT_INDEX.md`：新增 `## 2026-11-24（LAB25 摩擦上界收敛）` 节。
 7. `README.md`：结果表加「摩擦上界收敛」一行。
 8. `docs/learning/LAB25-converge.md`：把 §7 的「待填」换成实测。
-9. `docs/learning/LAB25-prediction.md`：判分（参考回答写在你每题答案的下方）。
 
-> 也可以跑完把两张表贴给我，我按 LAB17–LAB24 的做法代填 1–9（之前的收尾都是我做的），你只负责跑和写预测。
-
-### 步骤 7：提交并 push（5 min）
+### 步骤 6：提交并 push（5 min）
 
 ```bash
 cd ~/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
 RUN=runs/20261124-001-lab25-converge
 git add README.md docs/ARTIFACT_INDEX.md docs/DECISIONS.md docs/PLAN.md docs/REPORT.md docs/STATE.md \
-  docs/learning/LAB25-converge.md docs/learning/LAB25-prediction.md \
+  docs/learning/LAB25-converge.md \
   scripts/lab25_dr_seed.sh scripts/lab25_report.py \
   outputs/figures/lab25_converge.png \
   "$RUN/README.md" "$RUN/lab25_converge.md" "$RUN/lab25_converge.json"
@@ -223,7 +216,7 @@ bash /tmp/push_lab25.sh
 4. 表 1 / 表 2 三数齐全：逐遍 k、池化 k/n、非倒地 root 中位（+ 漂移计数）。
 5. 图 `outputs/figures/lab25_converge.png` 两面板正常（左：nx 的 seed0 vs seed1；右：−y 的 M4 vs f30）。
 6. 判读按 §0.4 写死：A / B / C / 灰区 之一 + ny 的「改 / 部分 / 不变」之一，没有模糊句。
-7. 九处文档同步完成（或已交给代填）。
+7. 八处文档同步完成。
 8. 提交 + push 完成，`git status` 干净。
 
 ## 4. 常见问题
@@ -231,13 +224,12 @@ bash /tmp/push_lab25.sh
 | 现象 | 原因 | 怎么办 |
 | --- | --- | --- |
 | `f30 ckpt sha 不符` | `LAB25_F30_DIR` 指到了别处（例如 pretrained 副本） | 确认它指向 `runs/20261123-001-lab24-fric-scan/arms/f30`；真要换权重才设 `LAB25_F30_SHA` |
-| 训练中途断了 | 正常 | 重跑步骤 3 的同一条命令，自动续训 |
+| 训练中途断了 | 正常 | 重跑步骤 2 的同一条命令，自动续训 |
 | `status` 显示 `（未训练）` 但评估开始报错 | 训练臂没到 52998 | 先跑 `train` 子命令，再 `eval` |
 | 显存不足 / 进程被 kill | 还有别的训练在跑 | `nvidia-smi` 查占用，只保留一个训练 |
 | 评估特别慢（>60 s/次） | GPU 被占 / 散热降频 | 等散热；不要改 envs 或 seeds |
 | 表里某臂是 `—` | 该臂还没评估完 | 正常，跑完 12 个 recovery.json 再出表 |
 | 报告 root 中位与 REPORT 的 18.2 差 0.5 cm | 报告是「三遍池化」口径 | 不算矛盾；引用时写清口径 |
-| 预测写错了想改 | 规则不允许 | 保留原答案，判分后参考回答会说明差在哪 |
 
 ## 5. 六个坑
 

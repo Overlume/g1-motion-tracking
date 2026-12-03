@@ -1,11 +1,11 @@
 # LAB06 —— 只改一个权重：`motion_global_root_pos` 0.5 -> 1.5（std 保持 0.3）
 
-预计 35 分钟（训练 2 x 300 iter ≈ 21 min，评估 10 次 ≈ 10 min，其余是你的思考时间）。
+预计 35 分钟（训练 2 x 300 iter ≈ 21 min，评估 10 次 ≈ 10 min，其余是阅读与整理时间）。
 
 ## 1. 为什么还要做一次 A/B
 
 LAB05 一次改了两个参数（weight 0.5 -> 1.0 且 std 0.3 -> 0.15），结果 B 组更差（root 误差 43.34 -> 52.72 cm）。
-我们在 `docs/DECISIONS.md` 的 D13 里给了一个机制解释：**std 收窄把奖励核的“作用域”掐死了**，权重加倍补不回来。但那只是解释，不是实验证据 —— 严格说，LAB05 分不开“weight 变大”和“std 变小”各自的贡献。
+`docs/DECISIONS.md` 的 D13 给出了一个机制解释：**std 收窄把奖励核的“作用域”掐死了**，权重加倍补不回来。但那只是解释，不是实验证据 —— 严格说，LAB05 分不开“weight 变大”和“std 变小”各自的贡献。
 
 这个 LAB 就是那个缺失的对照：**只动 weight，std 一动不动**。
 
@@ -35,7 +35,7 @@ LAB05 一次改了两个参数（weight 0.5 -> 1.0 且 std 0.3 -> 0.15），结�
 
 ## 3. 先想清楚：三种可能的结局各说明什么
 
-| 假设 | 内容 | 对 B 的预测（root_err 中位） | 若成立，下一步该做什么 |
+| 假设 | 内容 | 对 B 的预期（root_err 中位） | 若成立，下一步该做什么 |
 | --- | --- | --- | --- |
 | H1 核宽塌缩 | LAB05 变差全怪 std，权重本身是有效的 | B 明显好于 A（5-15% 以上），R-MPKPE 不退化 | 回到 weight 调参路线：0.5 -> 1.5 -> 2.5，std 固定在 0.3 |
 | H2 观测缺失 | policy 根本看不见自己的世界位置，奖励再大也无从优化 | B 与 A 差别在噪声内（<3%），A/B 分布重叠 | 别调奖励了，去补观测（全球系根位置/根速度进 policy obs） |
@@ -43,22 +43,20 @@ LAB05 一次改了两个参数（weight 0.5 -> 1.0 且 std 0.3 -> 0.15），结�
 
 这三档是可区分的——前提是 A 组这次也重跑一遍，用来量“同一个配置两次跑差多少”。**A 组重跑本身就是本实验的对照组**，别跳过它直接看 B。
 
-## 4. 你的预测（先写，再跑）
-
-新建 `docs/learning/LAB06-prediction.md`，回答这 4 题，写完再去跑命令：
+## 4. 观察点（跑之前先明确）
 
 1. B 组 root xy 误差中位数相对 A 会**变好 / 不变 / 变差**？幅度落在哪个区间：<3%、5-15%、>20%？
-2. 如果 weight 1.5 有代价，你认为**哪个指标会先暴露**（R-MPKPE / joint_rmse / 摔倒次数 / 训练 `error_anchor_pos`）？为什么？
-3. A 组这次重跑（同 config、同 seed、同 300 iter），root xy 误差中位数与 LAB05 的 **43.34 cm** 会差多少？你判断这次“重置实验”能复现到什么程度？
+2. 如果 weight 1.5 有代价，**哪个指标会先暴露**（R-MPKPE / joint_rmse / 摔倒次数 / 训练 `error_anchor_pos`）？为什么？
+3. A 组这次重跑（同 config、同 seed、同 300 iter），root xy 误差中位数与 LAB05 的 **43.34 cm** 会差多少？这次重复实验能复现到什么程度？
 4. 训练侧 `Metrics/motion/error_anchor_pos`（物理量，不是奖励）B 相对 A 会**变小 / 不变 / 变大**？
 
-第 3 题最容易被忽略：如果 A 重跑得到 47 cm 而不是 43 cm，那么后面“B 比 A 好 8%”这种结论就站不住了。
+第 3 项最容易被忽略：如果 A 重跑得到 47 cm 而不是 43 cm，那么后面 B 比 A 好 8% 这种结论就站不住了。
 
 ## 5. 四条命令（项目根目录，WSL 里逐条执行）
 
 ```bash
 bash scripts/lab06_weight_only.sh train A
-# 亲手改 weight=0.5 -> 1.5（只这一行），然后：
+# 改 weight=0.5 -> 1.5（只这一行），然后：
 bash scripts/lab06_weight_only.sh train B
 bash scripts/lab06_weight_only.sh eval
 bash scripts/lab06_weight_only.sh report
@@ -66,7 +64,7 @@ bash scripts/lab06_weight_only.sh report
 
 参数含义与 LAB05 完全一样（讲义 `docs/learning/LAB05-ab-finetune.md` 第 4 节）：`train A|B` 后可以跟 `num_envs iters seed`，默认 4096 300 0。
 
-脚本会替你守住三条线：
+脚本会校验三条线：
 
 - A 组要求 config 是原始态（sha256 `f756b4d0…b9a82`）；
 - B 组要求与 A 组快照相比**恰好 +1/-1 行**，且 210-214 行里是 `weight=1.5,` 和 `"std": 0.3`；
@@ -76,7 +74,7 @@ bash scripts/lab06_weight_only.sh report
 
 ## 6. 机器状态：内存比显存更紧张
 
-你昨天补的 `free -h` 快照（训练 A/B 期间）：**总 7.6 GiB、已用 5.5 GiB、可用 1.8 GiB、swap 2.0 GiB 已用 1.5 GiB**；`nvidia-smi`：显存 1865/6144 MiB（够用）、利用率 72%、温度 **86 °C**。
+训练 A/B 期间补采的 `free -h` 快照：**总 7.6 GiB、已用 5.5 GiB、可用 1.8 GiB、swap 2.0 GiB 已用 1.5 GiB**；`nvidia-smi`：显存 1865/6144 MiB（够用）、利用率 72%、温度 **86 °C**。
 
 两件事值得记住：
 
@@ -112,7 +110,6 @@ bash scripts/lab06_weight_only.sh report
 
 ## 9. 通过标准
 
-- [ ] `docs/learning/LAB06-prediction.md` 在跑之前就写好了（4 题都答）
 - [ ] A、B 两个 run 目录齐全，`params.txt` 除 `cfg_sha256` 外完全一致
 - [ ] `diff_A.txt` 只有 1 行改动（weight）
 - [ ] `comparison.md` 有 5 个种子；结论里同时出现“A vs LAB05-A 的差”和“B vs A 的差”
@@ -125,15 +122,15 @@ cp runs/*-lab06-a-finetune/cfg_snapshot.py repos/mjlab_research/src/mjlab/tasks/
 sha256sum repos/mjlab_research/src/mjlab/tasks/tracking/tracking_env_cfg.py   # 应等于 f756b4d0…b9a82
 ```
 
-## 11. 自测记录（智能体）
+## 11. 自测记录（维护侧）
 
 2026-11-16 用 64 env x 6 iter 全流程自测（`scratch/lab06-selftest`，gitignored）：A 组 77 s、B 组 51 s（脚本正确识别“只改了 weight”并拒绝其他改动）、eval 2 种子、report 正常出表（标题与口径已参数化）；随后 config 已还原并核对 sha256。
 
-## 12. 结果（2026-11-16 实测，用户跑完）
+## 12. 结果（2026-11-16 实测）
 
 - 评估（5 种子 101–105，S3，终止检测开）：A root 误差 41.52 (39.82–42.59) cm → B 25.72 (24.63–26.47) cm，**-38.1%**，两组分布不重叠；MPKPE 42.65 → 26.86；R-MPKPE 6.250 → 6.103（-2.4%）；joint_rmse 0.1668 → 0.1677（+0.5%）；tilt 误差 +14.2%、左脚滑移 +24.8%；两组均 0/5 摔倒、完成度 0.999。
 - 与 LAB05 合看（root 中位 cm）：LAB05-A 43.34 / LAB06-A 41.52（同配置重跑，**噪声底 ≈4%**）/ LAB05-B 52.72（w1.0 + std0.15）/ LAB06-B 25.72。
 - 事前假设：**H1 成立**（收益远超 5–15% 的预期上限），**H2、H3 不成立**（joint_rmse 与 R-MPKPE 都没退化，代价反而是 tilt +14% 与滑移 +25%，量级很小）。
-- 预测判分：Q1 方向对、幅度低估 2.5–7 倍；Q2 错（joint_rmse 无变化）；Q3 “可复现”对、30 cm 的数字错（实际 41.52，分布级可复现、位级不可复现）；Q4 对（0.392 → 0.2084 m）。
+- 复现性：同配置重跑在分布级可复现、位级不可复现（本次 41.52 cm）；训练侧 `error_anchor_pos` 0.392 → 0.2084 m；`joint_rmse` 无变化（0.1668 → 0.1677）。
 - 完整判读、机制与 6 条局限：`runs/20261116-003-lab06-eval/README.md`；结论记为 `D15`。
 - 由此定下的规则：**std 固定 0.3，要增强根位置跟踪只加 weight**（D13 由猜想升为结论）。

@@ -1,7 +1,7 @@
 # LAB26 −y 50/55 N·s：3.0 档把 −y 的边界推高了多少
 
-> 讲义对象：你（操作者）。本讲义自足，不需要先读别的 lab 文档；命令里的编号已写死，可以直接复制执行。
-> 结果判定由我（助教）复核；你只需要按 §2 操作、按 §3 自检、把 §7 的实测填回来。
+> 讲义对象：实验执行方。本讲义自足，不需要先读别的 lab 文档；命令里的编号已写死，可以直接复制执行。
+> 结果判定由维护侧复核；执行方按 §2 操作、按 §3 自检、把 §7 的实测填回来。
 
 ---
 
@@ -68,7 +68,7 @@ LAB25 的结论只有两个端点：
 | 推后观察 | 3 s（到 11 s 收尾；评估总时长 20 s 动作窗口内） |
 | 判定 | 三类：stable / transient / down（判据见 §5 坑 5） |
 
-> 力的写法：冲量 50 N·s = 250 N × 0.2 s → 向量 (0, −250, 0)；55 N·s = 275 N × 0.2 s → (0, −275, 0)。脚本里由格子名自动换算（force_of），你不用手写力。
+> 力的写法：冲量 50 N·s = 250 N × 0.2 s → 向量 (0, −250, 0)；55 N·s = 275 N × 0.2 s → (0, −275, 0)。脚本里由格子名自动换算（force_of），无需手写力。
 
 ---
 
@@ -92,11 +92,7 @@ sha256sum runs/20261123-001-lab24-fric-scan/arms/f30/logs/g1_tracking/2026-11-24
 
 任一条不符 → 先按 §4 FAQ 处理，不要继续。
 
-### 步骤 1｜先写预测（约 5 min）
-
-打开 docs/learning/LAB26-prediction.md，在每题下的「你的答案」处写答案。**先写预测再看结果**，这是本系列 lab 的规矩：预测错了才知道自己的直觉偏在哪。
-
-### 步骤 2｜建 run 目录与 README 骨架（约 3 min）
+### 步骤 1｜建 run 目录与 README 骨架（约 3 min）
 
 ```bash
 RUN=runs/20261125-001-lab26-y-f30-mid
@@ -118,7 +114,7 @@ ls "$RUN"
 
 > 注意：RUN 里必须带 **runs/2026xxxx-00N-...** 这一段。脚本会拒绝 RUN=runs（那会把文件写进 runs 根目录，污染 50 多个历史 run）。
 
-### 步骤 3｜一条命令跑完 120 次（约 1 h 10 min）
+### 步骤 2｜一条命令跑完 120 次（约 1 h 10 min）
 
 ```bash
 LAB26_RUN=runs/20261125-001-lab26-y-f30-mid bash scripts/lab26_ymid.sh run 2>&1 | tee runs/20261125-001-lab26-y-f30-mid/run.log
@@ -133,7 +129,7 @@ LAB26_RUN=runs/20261125-001-lab26-y-f30-mid bash scripts/lab26_ymid.sh run 2>&1 
 
 **暂停与续训**：中途要停（Ctrl-C、关机、GPU 被占），直接中断即可；恢复时**重跑同一条命令**，脚本会跳过已有 summary.json 的种子，只补没跑的（LAB12_SKIP_EXISTING=1）。中断不会损坏已有结果。
 
-### 步骤 4｜出表（若步骤 3 已自动出表，可跳过）
+### 步骤 3｜出表（若步骤 2 已自动出表，可跳过）
 
 ```bash
 LAB26_RUN=runs/20261125-001-lab26-y-f30-mid bash scripts/lab26_ymid.sh report
@@ -141,7 +137,7 @@ LAB26_RUN=runs/20261125-001-lab26-y-f30-mid bash scripts/lab26_ymid.sh report
 
 预期：打印「表：…/lab26_ymid.md」「图：…/outputs/figures/lab26_ymid.png」。
 
-### 步骤 5｜读数顺序（按这个顺序看，别跳）
+### 步骤 4｜读数顺序（按这个顺序看，别跳）
 
 1. **表 1 的逐遍 k**：ny_j50 是不是 3 遍都接近？ny_j55 呢？两格加起来是否落在 §0.3 的 A/B/C。
 2. **Fisher p 值**（读数节）：f30 的 ny_j50 与 M4 的 ny_j50（45/60 = 75%）比，p 应该 < 0.01；ny_j55 没有 M4 同格数据，只看绝对 k。
@@ -149,7 +145,7 @@ LAB26_RUN=runs/20261125-001-lab26-y-f30-mid bash scripts/lab26_ymid.sh report
 4. **交点**：表 1 最后一列，M4 应 ≈44 N·s（自检），f30 落在 50–55 或 55–60。
 5. **对号入座**：按 §0.3 判断 A/B/C/非单调，写进 §7。
 
-### 步骤 6｜文档同步（九处，可先留空由我代填）
+### 步骤 5｜文档同步（八处）
 
 按 HANDOFF §8 的顺序改：
 
@@ -160,16 +156,13 @@ LAB26_RUN=runs/20261125-001-lab26-y-f30-mid bash scripts/lab26_ymid.sh report
 5. docs/PLAN.md：把 LAB26 那条勾成 [x] 并补实测一句；
 6. docs/ARTIFACT_INDEX.md：新建「## 2026-11-25（LAB26 −y 交点）」节；
 7. README.md：结果表加一行；
-8. docs/learning/LAB26-y-f30-mid.md：§7 填实测；
-9. docs/learning/LAB26-prediction.md：等判分后再动。
+8. docs/learning/LAB26-y-f30-mid.md：§7 填实测。
 
-改不动或不熟 → 只做第 1 项和第 8 项，其余我在收尾时补。
-
-### 步骤 7｜提交并推送
+### 步骤 6｜提交并推送
 
 ```bash
 cd ~/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
-git add docs/learning/LAB26-y-f30-mid.md docs/learning/LAB26-prediction.md docs/PLAN.md \
+git add docs/learning/LAB26-y-f30-mid.md docs/PLAN.md \
   runs/20261125-001-lab26-y-f30-mid/README.md \
   runs/20261125-001-lab26-y-f30-mid/lab26_ymid.md \
   runs/20261125-001-lab26-y-f30-mid/lab26_ymid.json \
@@ -194,7 +187,7 @@ GIT_TERMINAL_PROMPT=0 git -c 'credential.helper=!"/mnt/c/Program Files/Git/mingw
 5. f30 的 ny_j50 与 ny_j55 都有三遍 k（不是「—」）；
 6. 读数节里没有 NaN、没有「本次 run 缺这一格」；
 7. outputs/figures/lab26_ymid.png 生成，左图两条曲线可见、右图 root 两点以上；
-8. 你能用自己的话回答 §0.3 的「落在哪一档」以及表 2 里 f30 的退让占比是多少。
+8. 结论能对应 §0.3 的「落在哪一档」，并给出表 2 里 f30 的退让占比。
 
 ---
 
@@ -204,7 +197,7 @@ GIT_TERMINAL_PROMPT=0 git -c 'credential.helper=!"/mnt/c/Program Files/Git/mingw
 | --- | --- | --- |
 | 脚本一启动就报 sha256 不符 | 传了别的 ckpt，或路径写到 pretrained 副本 | 确认路径含 2026-11-24_08-24-36_lab24-f30 且不含 /pretrained/ |
 | 报「LAB26_RUN 不能是 runs 本身」 | RUN 写成了 runs | 加完整目录名，如 runs/20261125-001-lab26-y-f30-mid |
-| 报「run 目录不存在」 | 步骤 2 没建目录 | 回到步骤 2 |
+| 报「run 目录不存在」 | 步骤 1 没建目录 | 回到步骤 1 |
 | 跑到一半 Ctrl-C，再跑又从 0 开始打印 | 正常：脚本逐种子检查 summary.json，已完成的会打「跳过」 | 不用管，等它扫完 |
 | 表 1 里 M4 的 55 N·s 是「—」 | 正常：M4 从未测过 55 | 不用补，交点用 40/45/50/60 四点插值 |
 | 图是空白的 | 没加 --figure，或 run 目录里没有 recovery.json | 先跑 report 子命令，再看 run 目录 |
@@ -216,7 +209,7 @@ GIT_TERMINAL_PROMPT=0 git -c 'credential.helper=!"/mnt/c/Program Files/Git/mingw
 ## 5. 六个坑
 
 1. **RUN=runs**：最贵的错。会把 README 之类的产物写进 runs 根目录，和 50 多个历史 run 混在一起（2026-11-20 已经踩过一次，靠手工搬家修）。脚本会拦，但别依赖它。
-2. **尖括号不是占位符**：命令里凡是 <...> 都是「换成你的值」的说明，原样粘会被 bash 当成重定向（2026-11-20 踩过：RUN=runs/<YYYYMMDD>-00N-lab18-x70 直接报 No such file or directory，RUN 退化成 runs/）。
+2. **尖括号不是占位符**：命令里凡是 <...> 都是「换成实际值」的说明，原样粘会被 bash 当成重定向（2026-11-20 踩过：RUN=runs/<YYYYMMDD>-00N-lab18-x70 直接报 No such file or directory，RUN 退化成 runs/）。
 3. **忘了传 LAB26_RUN**：脚本没有默认 run 目录，不传就退出。每次调用（run / report / status）都要带同一个 LAB26_RUN=...。
 4. **单遍下结论**：一遍 20 个种子里 k 差 1–2 是常态（LAB16：−x 60 三遍 6/6/5）。只报一遍会把翻转当成效应。
 5. **把 k=0 当成「稳」**：LAB20b/LAB23 都出现过 k=0 但 root 80–90 cm 的「退让型」。看表 2 的 root 与退让占比，必要时看骨盆最低值（<0.2 m 才算触地）。
@@ -236,7 +229,7 @@ GIT_TERMINAL_PROMPT=0 git -c 'credential.helper=!"/mnt/c/Program Files/Git/mingw
 
 ## 7. 结果（跑完填）
 
-- 时间线：开始 09:44:28，rep1 结束 10:04:44，rep2 结束 10:26:14，rep3 结束 10:47:29，总墙钟 **63.0 min**（120 次，31.5 s/次）。
+- 时间线：rep1–rep3 串行跑完，总墙钟 **63.0 min**（120 次，31.5 s/次）。
 - ny_j50：逐遍 k = **5 / 5 / 4**（池化 **14/60，23%**，CP 95% 13.4–36.0%），Fisher vs M4 = **0.00385 / 0.00385 / 0.00123**。
 - ny_j55：逐遍 k = **20 / 19 / 19**（池化 **58/60，97%**，CP 95% 88.5–99.6%）。
 - 表 2：ny_j50 非倒地 root 中位 **110.8** cm、退让 **46/46（100%）**；ny_j55 root 中位 **120.8** cm、退让 **2/2**（对照 45 N·s 是 87.2 cm / 49/60）。
@@ -248,4 +241,4 @@ GIT_TERMINAL_PROMPT=0 git -c 'credential.helper=!"/mnt/c/Program Files/Git/mingw
 
 ---
 
-维护：本讲义由助教在 2026-11-25 生成，对应提交见 docs/PLAN.md 的 LAB26 行。改协议前先改 D39/D40。
+维护：本讲义对应 2026-11-25 的提交（见 docs/PLAN.md 的 LAB26 行）。改协议前先改 D39/D40。

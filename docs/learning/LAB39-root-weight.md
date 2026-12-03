@@ -71,7 +71,7 @@ nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader
 LAB39_RUN=runs/20261202-004-lab39-root-w15 bash scripts/lab39_protocol.sh build
 ```
 
-**预期**（我已用临时目录跑过这条，输出长这样）：
+**预期**（该命令已在临时目录跑过，输出如下）：
 
 ```
 [lab39] 数据（逐段 sha）：
@@ -87,7 +87,7 @@ LAB39_RUN=runs/20261202-004-lab39-root-w15 bash scripts/lab39_protocol.sh build
 [lab39] far 的 packed 参照 sha：ef17613d  joint_pos.npy
 [lab39] far 的 packed 参照 sha：9f00204a  joint_vel.npy
 [lab39] far 的 packed 参照 sha：843f0482  motion_ends.npy
-[lab39] 已写 runs/20261202-004-lab39-root-w15/README.md（结果节待判分时填）
+[lab39] 已写 runs/20261202-004-lab39-root-w15/README.md（结果节待判定时填）
 ```
 
 自检：证据 1 必须是 1.5、证据 2 必须是 0.5；三个 packed sha 记下来，评估后协议核验会再比一次。
@@ -131,7 +131,7 @@ find runs/20261202-004-lab39-root-w15/eval/far15 -name summary.json | wc -l
 
 自检：必须输出 25。中断了直接重跑同一条命令（已有 summary.json 的会自动 skip）。
 
-### 第 4 步：判分与出图（约 1 分钟）
+### 第 4 步：判定与出图（约 1 分钟）
 
 ```bash
 LAB39_RUN=runs/20261202-004-lab39-root-w15 bash scripts/lab39_protocol.sh report
@@ -153,12 +153,12 @@ LAB39_RUN=runs/20261202-004-lab39-root-w15 bash scripts/lab39_protocol.sh report
 ```
 
 自检：协议核验里如果 `weight` 那行是 False，说明训练时覆盖没生效（回到第 2 步看 train.out 第一行），
-**不要**继续判分；如果 packed sha 与 far 不一致，说明数据被打包错。
+**不要**继续判定；如果 packed sha 与 far 不一致，说明数据被打包错。
 
-### 第 5 步：把结果贴回来
+### 第 5 步：归档结果
 
-把 `lab39_quality.md` 整段（或 `report` 的完整 stdout，含协议核验 6 行 + 4 张表 + 判定行）贴回对话，
-再把 `runs/20261202-004-lab39-root-w15/README.md` 第 4 节填上主表。剩下判分、D55、八处同步我来做。
+`lab39_quality.md` 整段（或 `report` 的完整 stdout，含协议核验 6 行 + 4 张表 + 判定行）归档，
+`runs/20261202-004-lab39-root-w15/README.md` 第 4 节填上主表；判定、D55 与八处同步随后进行。
 
 ## 5. 常见问题排查
 
@@ -169,7 +169,7 @@ LAB39_RUN=runs/20261202-004-lab39-root-w15 bash scripts/lab39_protocol.sh report
 | `train.out` 里没有 `weight = 1.5` 那行 | 说明 `--root-weight` 没传进去：确认命令里的 `bash scripts/lab39_protocol.sh train` 没被旧脚本替代 |
 | `ckpt 只到 iter ...（< 52998）` | 训练被打断：直接重跑 train（脚本 `--resume` 会续；若已到 52998 则跳过） |
 | `eval` 某行 `[ERR]` | 看对应 `eval/.../eval.log` 末尾；常见是显存瞬时不足，单独重跑那一个 seed |
-| `report` 协议 FAIL、`weight 0.5 / 0.5` | 覆盖没生效：这一步的产物不能判分，重训 |
+| `report` 协议 FAIL、`weight 0.5 / 0.5` | 覆盖没生效：这一步的产物不能判定，重训 |
 | `report` 判 (X) 且自检门不过 | 先看 w100 的完成度 / QC@20；若是 `ee_body_pos` 早死，记录首次终止时间，不要改判据 |
 | 图里 far s1 的线缺几个点 | far s1 只有 101–110 的 w040；缺的点就是没跑，不是错误 |
 
@@ -181,7 +181,7 @@ LAB39_RUN=runs/20261202-004-lab39-root-w15 bash scripts/lab39_protocol.sh report
 4. `lab39_quality.md` 已生成，协议核验 **PASS** 六行齐全；
 5. 判定行是 (A)/(B)/(C)/(X) 之一（(X) 也要如实记录，不许改判据重跑凑结果）。
 
-## 7. 结果记录（2026-12-02 跑完，判定 X）
+## 7. 结果记录（2026-12-02，判定 X）
 
 - 训练墙钟：**6196 s（1:43:16）**、均值 2.07 s/iter（首 iter 8.11 s）；ckpt `model_52998.pt` sha **b5652e9b…**
 - 主表：
@@ -197,7 +197,7 @@ LAB39_RUN=runs/20261202-004-lab39-root-w15 bash scripts/lab39_protocol.sh report
 - 自检门：w000 **0.999 / 0.998**、w100 **0.999 / 0.948**（far 0.844）；held-out 0.112 / 0.083（MPKPE 14.3 vs far 19.9，但存活仍 2 s）
 - 判定：**(X)** —— 预注册门「w040 完成度 ≥0.90」未过（0.627）；QC@20 0.311 也低于 (C) 线 0.52
 
-### 7.1 讲评（这一格教了什么）
+### 7.1 分析（这一格教了什么）
 
 1. **权重确实是杠杆，但不是解锁**：w100 的 QC@20 0.844 → 0.948、MPKPE 11.6 → 7.0，干净 w040 种子 0.581–0.627，说明全局根项在压漂移；可一旦 7/10 种子在 6.0 s 撞腕 z，整段平均就把收益吃光。
 2. **同一条悬崖**：LAB38 是 4/10、far 是 0/10、本格是 7/10，都发生在 6.0 s 的 `ee_body_pos`；参考在 5.82 s 的最快帧（13.67 rad/s）就是 LAB36 的 frame 291。
@@ -208,4 +208,4 @@ LAB39_RUN=runs/20261202-004-lab39-root-w15 bash scripts/lab39_protocol.sh report
 
 1. 1.5 **不采纳**；交付保持 far 的 0.5 两 seed（0.999 / 0.491、0.800 / 0.454）。
 2. 奖励 / 协议侧不再开第六个权重实验：LAB34 X → LAB35 X → LAB36 C → LAB37 X → LAB39 X，全部被同一条腕 z 终止线吸收。
-3. 若用户指定，唯一未测的是终止线本身（放宽 `ee_body_pos` 或只对脚）；它会改交付口径，必须单独预注册、单独成 lab。
+3. 尚未测的是终止线本身（放宽 `ee_body_pos` 或只对脚）；它会改交付口径，必须单独预注册、单独成 lab。

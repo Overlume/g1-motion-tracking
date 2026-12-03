@@ -97,13 +97,9 @@ ls -d runs/20261121-003-* 2>/dev/null
 - GPU 是 NVIDIA GeForce RTX 3060 Laptop GPU，显存 6 GB，`memory.used` 在 500 MiB 以下；
 - sha256 前 8 位 `f1bc404f`、后 6 位 `f22319`；
 - `git status --short` 无输出；
-- `ls -d runs/20261121-003-*` 无输出（如果**有**输出，说明当天已经用到 003，把下面所有 `20261121-003` 换成 `20261121-004`，只换编号，别改结构）。
+- `ls -d runs/20261121-003-*` 无输出（如果**有**输出，说明当日已经用到 003，把下面所有 `20261121-003` 换成 `20261121-004`，只换编号，别改结构）。
 
-### 步骤 1：先写预测（不许跑完再补）
-
-打开 docs/learning/LAB20-prediction.md，把 5 道题的答案写在每题下面。写完再往下。
-
-### 步骤 2：建 run 目录 + README 骨架
+### 步骤 1：建 run 目录 + README 骨架
 
 ```bash
 cd ~/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
@@ -124,7 +120,7 @@ ls -la "$RUN"
 
 自检：`$RUN` 里只有 README.md；**不要**把 RUN 设成 `runs` 本身（会污染 runs 根目录，2026-11-20 已经踩过一次）。
 
-### 步骤 3：冒烟（3–5 min）
+### 步骤 2：冒烟（3–5 min）
 
 先用小规模跑通「改 DR → 训练循环 → 落 params」，不要直接上 1.9 h。
 
@@ -152,7 +148,7 @@ sed -n "/foot_friction:/,/mode: startup/p" scratch/lab20-smoke/logs/g1_tracking/
 
 确认没问题后清掉冒烟目录：`rm -rf scratch/lab20-smoke`。
 
-### 步骤 4：正式训练（≈ 1.9 h，后台跑）
+### 步骤 3：正式训练（≈ 1.9 h，后台跑）
 
 ```bash
 cd ~/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
@@ -187,7 +183,7 @@ ls "$RUN"/logs/g1_tracking/*/model_*.pt 2>/dev/null | tail -3
 
 结束标志：`ls "$RUN"/logs/g1_tracking/*/model_52998.pt` 有输出（49999 + 3000 iter = 52998），且 `pgrep -f lab20_dr_train` 为空。
 
-### 步骤 5：评估（≈ 40 min，60 次）
+### 步骤 4：评估（≈ 40 min，60 次）
 
 ```bash
 cd ~/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
@@ -204,7 +200,7 @@ tail -5 "$RUN/eval.log"
 
 中途断掉也没关系：脚本会跳过已有 summary.json 的格子。跑完自动生成表与图。
 
-### 步骤 6：读数（5 分钟）
+### 步骤 5：读数（5 分钟）
 
 ```bash
 cd ~/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
@@ -221,20 +217,19 @@ cat "$RUN/eval/lab20_eval.md"
 4. **unseen 那一行**：这是「真泛化」的唯一证据。heldout 涨、unseen 不动 → 只能说「对同片段的其他窗口更宽容」。
 5. **图**（`$RUN/eval/lab20_eval.png`）：两根柱子并排，一眼看出哪个窗口改善最大。
 
-### 步骤 7：文档同步（8 处，按 HANDOFF §8）
+### 步骤 6：文档同步（7 处，按 HANDOFF §8）
 
 | # | 文件 | 写什么 |
 | --- | --- | --- |
 | 1 | `$RUN/README.md` | 结果 + 下一步（替换「（跑完填）」） |
 | 2 | docs/REPORT.md | 新增 §2.5.12 + §3 关键发现 + §4 局限各一条 |
 | 3 | docs/DECISIONS.md | 新增 D34：DR 加强协议、判定线、结论 |
-| 4 | docs/STATE.md | 头部「最后更新/当前阶段」+ 末尾新节 |
+| 4 | docs/STATE.md | 头部日期与当前阶段字段 + 末尾新节 |
 | 5 | docs/PLAN.md | LAB20 条目打勾 + 实测耗时 |
 | 6 | docs/ARTIFACT_INDEX.md | 新日期节：run 目录、表、图、两份讲义 |
 | 7 | README.md | 结果表加/改「训练期 DR」行 |
-| 8 | docs/learning/LAB20-prediction.md | 结果 + 判分（判分要在你的答案下方附参考回答） |
 
-### 步骤 8：提交 + 推送
+### 步骤 7：提交 + 推送
 
 ```bash
 cd ~/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
@@ -266,7 +261,7 @@ bash /tmp/push_kam.sh
 5. 结论对 heldout 只写**配对差与方向**，不写「DR 有用/没用」这种没幅度的话；
 6. 结论区分了 heldout 与 unseen，不用 heldout 单独支撑「泛化变好」；
 7. 训练窗口的代价写出来了（掉了多少、接不接受）；
-8. 8 处文档同步 + 提交推送完成，`git status --short` 干净。
+8. 7 处文档同步 + 提交推送完成，`git status --short` 干净。
 
 ---
 
@@ -323,5 +318,4 @@ run：`runs/20261121-003-lab20-dr`；训练 **1:35:01（5701 s）**，49999 → 
 - 训练代价：train 完成度不掉（0.999，10/10 相同）；但训练条件锚点误差 0.114 → **0.212**、root 位置奖励 0.701 → **0.172** → 学会「别摔、把动作跑完」，跟踪变粗。
 - 事故：第一版评估把 pretrained/model_49999.pt 当成训练产物（表显示 train 0.381 / heldout 0.016 / unseen 0.014 = 官方权重成绩），修正 scripts/lab20_eval.sh 后重跑 30 次。**评估表第一眼要看 ckpt 的 sha。**
 - 判定：§3 的 8 条全部满足（DR 值已核、60 份 summary 齐全、结论带配对差、区分 heldout/unseen、写了训练代价、文档同步）。
-- 预测判分：3/8 ≈ **1.9/5**（参考回答见 docs/learning/LAB20-prediction.md 每题下方）。
 - 下一步：①用 LAB12 协议在 LAB20 ckpt 上测 60 N·s 两向（40 min，检验「抗推收益」是否存在）；②DR 单档消融（摩擦/质心/编码器分开）；③或转 LAB21（观测加世界系根位置/速度）。

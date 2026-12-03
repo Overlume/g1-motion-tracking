@@ -38,7 +38,7 @@ far 的 9 项奖励（`repos/mjlab_research/src/mjlab/tasks/tracking/tracking_en
 
 ### 0.4 为什么不先调权重 / 不改奖励形状
 
-D50 已经预注册了权重 1.0；本格是**单因素、可判分**的第一枪：先看「线性 MPKPE 奖励」这一形状能不能动 QC@20。若 (C)，下一步才讨论形状（平方 / hinge / 只罚超预算）或权重扫描，且仍然一次只改一个因素。
+D50 已经预注册了权重 1.0；本格是**单因素、可判定**的第一枪：先看「线性 MPKPE 奖励」这一形状能不能动 QC@20。若 (C)，下一步才讨论形状（平方 / hinge / 只罚超预算）或权重扫描，且仍然一次只改一个因素。
 
 ## 1 预注册判据（先写死，跑完不许改）
 
@@ -104,25 +104,25 @@ bash scripts/lab35_reward.sh eval
 bash scripts/lab35_reward.sh report
 ```
 
-预期：先打印 **奖励项核验：PASS — weight=1.0 scale_cm=20.0**（FAIL 就别判分，先查 `env.yaml`），再打印主表（far vs reward）、训练窗/held-out 表、逐种子 QC@20 表与判定 `(A)/(B)/(C)/(X)`；产物 `$LAB35_RUN/lab35_quality.md|json|png`。
+预期：先打印 **奖励项核验：PASS — weight=1.0 scale_cm=20.0**（FAIL 就别判定，先查 `env.yaml`），再打印主表（far vs reward）、训练窗/held-out 表、逐种子 QC@20 表与判定 `(A)/(B)/(C)/(X)`；产物 `$LAB35_RUN/lab35_quality.md|json|png`。
 
-### 2.6 填 README 并交回（5 min）
+### 2.6 填 README 与归档（5 min）
 
-把 `$LAB35_RUN/lab35_quality.md` 的 **§1 主表 + §4 判定**贴进 `$LAB35_RUN/README.md` 的 §4/§5，并在 §5 写一句你的读法（哪怕只是「奖励项 PASS，判定 (B)」）。然后把 `report` 的完整终端输出贴回给我（含奖励核验那行）。
+把 `$LAB35_RUN/lab35_quality.md` 的 **§1 主表 + §4 判定**贴进 `$LAB35_RUN/README.md` 的 §4/§5，并在 §5 写一句读法（哪怕只是「奖励项 PASS，判定 (B)」）。`report` 的完整终端输出归档到 §7（含奖励核验那行）。
 
 ## 3 每步自检（出问题先查这张表）
 
 | 步骤 | 必看 | 不对就停 |
 |---|---|---|
-| 2.1 | `git status` 为空、`$LAB35_RUN` 打对 | 有未提交改动：先问，不要 `git checkout` |
-| 2.2 | 5 个数据 sha + 热启动 sha + 奖励行 | `缺数据` / `缺热启动`：不要自己重跑 LAB27，先报告 |
+| 2.1 | `git status` 为空、`$LAB35_RUN` 打对 | 有未提交改动：先暂停核对，不要 `git checkout` |
+| 2.2 | 5 个数据 sha + 热启动 sha + 奖励行 | `缺数据` / `缺热启动`：先停下报告，不要重跑 LAB27 |
 | 2.3 | `[lab35] 奖励项` 行、`终止项` 无 `error_budget` | 奖励项没挂上：立刻停，别等 1 h 35 |
 | 2.3 | 训练结束 `Episode_Termination/` 里**不应**出现 `error_budget` | 出现 = 跑错脚本（跑到 LAB34 的 train） |
 | 2.4 | ckpt = `model_52998.pt`、25 个目录 | 只到 52997 / 少目录：再跑一次 eval |
 | 2.5 | `奖励项核验：PASS` | FAIL：查 `env.yaml` 的 `rewards.motion_mpkpe_l1` |
 | 2.5 | `$LAB35_RUN/lab35_quality.md` 有 §1 主表与 §4 判定 | 没有：先看终端报错，别手改 json |
 
-## 4 判分规则（我判分时按这个顺序）
+## 4 判定规则（按此顺序）
 
 1. 先核协议：`env.yaml` 的 `rewards.motion_mpkpe_l1`（weight 1.0、scale_cm 20.0）、`terminations` 与 far 相同、`motion_file` 指向 motion_packed（3 段）、训练 3000 iter × 4096 envs × seed 0、热启动 sha、ckpt sha。
 2. 再核自检门（w000 / w100 的完成度 ≥ 0.95，且 w100 的 QC@20 ≥ 0.60）：不过就是 (X)，不进入 (A)/(B)/(C)。参考 far 自身：w000 0.998、w100 0.844。
@@ -141,12 +141,12 @@ bash scripts/lab35_reward.sh report
 ## 6 五个坑（这一格最容易踩的）
 
 1. **把 LAB34 的 `lab34_budget.sh` 当成本脚本跑**：它会挂 `error_budget` 终止项，结论全废。只跑 `scripts/lab35_reward.sh`。
-2. **中途调权重**：D50 预注册 1.0；调了就不叫单因素，判分作废。
+2. **中途调权重**：D50 预注册 1.0；调了就不叫单因素，判定作废。
 3. **只核 w040、不看自检门**：本格最容易的失败形态是「w040 涨一点、w100 崩」——(X) 优先于 (A)/(B)/(C)。
 4. **把 `Rewards/motion_mpkpe_l1` 的绝对值当主尺**：它只是奖励（乘了权重、逐 env、每步），主尺永远是 QC@20 / TTFB@20 / 完成度 / MPKPE / root。
 5. **跨天重跑换了 RUN 名**：eval 会全部重跑（多花 20 min），且 README 与文档对不上。别换。
 
-## 7 实测（2026-12-01 跑完，判定 X）
+## 7 实测（2026-12-01，判定 X）
 
 | 指标（w040 × 101–110） | far 基线 | reward（本格） |
 |---|---|---|
@@ -161,7 +161,7 @@ bash scripts/lab35_reward.sh report
 
 逐种子配对 Δ QC@20 = **−0.321**（0/10 为正），逐种子完成度 0.236–0.280（0/10 ≥0.90）。判定 **(X)**：主探针完成度 0.263 < 0.30。
 
-### 7.1 讲评：为什么会这样（四条）
+### 7.1 分析：为什么会这样（四条）
 
 1. **奖励的方向是对的**。首段（被终止前那 4.9 s）QC@20 0.687 vs far 0.492，配对 +0.195（sd 0.066、se 0.021、t 9.3，10/10 为正）；MPKPE 20.9 → 15.6、root 20.2 → 12.9。这条线第一次出现「完成度之外」的精度提升。
 2. **失败不在学习，而在「平均 vs 最大」**。奖励罚的是 14 个 body 的**平均** MPKPE，终止看的是 4 个末端里**最大**的 z 误差（阈值 0.25 m）。平均项允许误差摊到单个肢体：诊断脚本（`scripts/lab35_diag_ee.py`，种子 101–105）显示 reward 臂最大 \|z 误差\| 全部落在 **right_wrist_yaw_link**（0.243 / 0.260 / 0.251 / 0.247 / 0.250 m @ 4.6–5.4 s），far 同窗口只有 0.146–0.165 m（左踝）→ 10/10 种子、5/5 诊断种子都是同一肢体同一时刻，系统性可复现。
@@ -180,7 +180,6 @@ bash scripts/lab35_reward.sh report
 1. `$LAB35_RUN/lab35_quality.md` 有 §1 主表、§2 训练窗 / held-out、§3 逐种子、§4 判定，且 §4 有标签与一句理由。
 2. `report` 首行奖励核验是 **PASS**（weight 1.0、scale_cm 20.0）。
 3. `$LAB35_RUN/README.md` 的 §4/§5 已贴主表与判定。
-4. 你把 `report` 的完整输出贴回给我，并回答预测题（`docs/learning/LAB35-prediction.md`）。
-5. 没有手改 `lab35_quality.json` / `metrics.csv` / `env.yaml`。
+4. 没有手改 `lab35_quality.json` / `metrics.csv` / `env.yaml`。
 
-五项齐了，这一格才算跑完；我按 §4 判分、出 D51、同步八处文档并 push。
+四项齐了，这一格才算跑完；判定按 §4 出 D51，并同步八处文档。

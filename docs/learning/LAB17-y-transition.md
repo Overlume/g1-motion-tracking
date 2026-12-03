@@ -1,8 +1,8 @@
 # LAB17 — −y 方向的过渡区：45 与 50 N·s 各 20 种子 × 3 遍
 
 > 前置：LAB13（45 N·s 是 −y 的转折点，5 种子 3/5）、LAB15（20 种子：60 N·s 19/20）、LAB16（边界格单遍不可信，要 3 遍）。
-> 讲义：`docs/learning/LAB17-y-transition.md`；预测：`docs/learning/LAB17-prediction.md`（**跑之前先填**）。
-> 你要产出：`runs/<今天的日期>-00N-lab17-y-transition/` 全套 + 结论 + 文档同步 + 提交。
+> 讲义：`docs/learning/LAB17-y-transition.md`。
+> 产出：`runs/<当天的日期>-00N-lab17-y-transition/` 全套 + 结论 + 文档同步 + 提交。
 
 ## 0. 这个 lab 要达成什么
 
@@ -47,7 +47,7 @@
 | 种子 | 101–120（与 LAB15/16 同一批，才能跨 lab 对比） |
 | 判分 | scripts/lab12_recovery_report.py：stable / transient / down |
 
-## 2. 动手步骤（照抄命令，一条一条来）
+## 2. 动手步骤（按顺序执行）
 
 ### 步骤 0：开工前 60 秒核对
 
@@ -55,24 +55,20 @@
 cd /home/overlume/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
 git status --short                       # 应为空；不为空先决定怎么处理，别带脏工作区跑
 nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader   # 显存应 < 500 MiB
-ls -d runs/2026* | tail -3               # 看今天的编号到几了
+ls -d runs/2026* | tail -3               # 看当日的编号到几了
 sha256sum runs/20261117-001-m4-w15-finetune/logs/g1_tracking/2026-11-17_09-25-17_m4-w15/model_52998.pt
 ```
 
 **预期**：git status 无输出；显存 < 500 MiB；sha256 以 fc8f975b 开头。
 **不对就停**：显存被占 → nvidia-smi 看 PID；sha 不对 → 这个 ckpt 被动过，先查，不要跑。
 
-### 步骤 1：先写预测（5 分钟）
+### 步骤 1：建 run 目录 + 写 README 骨架
 
-打开 `docs/learning/LAB17-prediction.md`，在 **跑之前**把 5 道题答完。不需要对，但每条要给「为什么这么猜」。
-
-### 步骤 2：建 run 目录 + 写 README 骨架
-
-run 目录名 = `runs/<今天 YYYYMMDD>-<当天第几个>-lab17-y-transition`。
-把下面的 `<YYYYMMDD>-00N` 换成你步骤 0 里看到的实际编号（LAB16 是 20261120-002，所以今天用 003 起）。
+run 目录名 = `runs/<当天 YYYYMMDD>-<当天第几个>-lab17-y-transition`。
+把下面的 `<YYYYMMDD>-00N` 换成步骤 0 里看到的实际编号（LAB16 是 20261120-002，所以当日用 003 起）。
 
 > **⚠ 最容易错的一步：RUN 必须是那个带日期编号的子目录，绝不能是 `runs` 本身。**
-> 2026-11-20 第一次跑这个 lab 时把 `RUN=runs`，结果 3 个 rep 直接摊在 `runs/rep1..3`、
+> 2026-11-20 第一次跑这个 lab 时 `RUN=runs`，结果 3 个 rep 直接摊在 `runs/rep1..3`、
 > `fliprate.md` 也写进了 `runs/` 根目录，和 50 多个历史 run 混在一起，只能事后手工搬。
 > 开工前自检：`ls runs/*.md runs/*.json` 必须无输出。
 
@@ -94,7 +90,7 @@ ls "$RUN"
 
 **预期**：ls 只列出 README.md。
 
-### 步骤 3：跑三遍（每遍约 21 min）
+### 步骤 2：跑三遍（每遍约 21 min）
 
 **不要用 scripts/lab16_fliprate.sh**——它把第 1 遍硬编码成引用 LAB15 的目录，格名对不上。这里直接用底层 LAB12 外壳，三遍全跑：
 
@@ -105,7 +101,7 @@ for rep in 1 2 3; do
 done
 ```
 
-**每遍你会看到**：[1/40] ny_j45 seed 101 force=0,-225,0 … 末尾 == 判分，最后「完成：<run>/rep<N>/recovery.md」。
+**每遍预期输出**：[1/40] ny_j45 seed 101 force=0,-225,0 … 末尾 == 判分，最后「完成：<run>/rep<N>/recovery.md」。
 
 **跑完自检**（三条都要过）：
 
@@ -117,7 +113,7 @@ grep -h -E '^(sha256|push|termination)' "$RUN"/rep*/params.txt | sort | uniq -c
 
 **预期**：两条 ls 各打印 20；grep 显示 sha256 / push / termination 三行各出现 3 次且内容完全相同。
 
-### 步骤 4：合三遍，算翻转率与图
+### 步骤 3：合三遍，算翻转率与图
 
 ```bash
 environment/.venv/bin/python scripts/lab16_report.py --dir "$RUN" \
@@ -132,7 +128,7 @@ environment/.venv/bin/python scripts/lab16_report.py --dir "$RUN" \
 
 产物：`$RUN/fliprate.md`（每格每遍表、逐种子 S/T/D、翻转统计、翻转明细、判定段）、fliprate.json、图。
 
-### 步骤 5：读数（顺序别跳）
+### 步骤 4：读数（按顺序）
 
 1. **N 列**：每格每遍必须 20。
 2. **101–105 子集**：LAB13 的 45 = **3/5**；这遍应回到 3/5 附近。对不上先看 params.txt 的 sha，不要先怀疑环境。
@@ -141,20 +137,20 @@ environment/.venv/bin/python scripts/lab16_report.py --dir "$RUN" \
 5. **判定段**：脚本按 D28 三档规则给的每格一句话，抄进 README「结果」。
 6. **单调性**：40(0/5) < 45 < 50 < 60(18–19/20) 必须严格成立（除非翻转让 45/50 区间重叠——那也是结论，要写）。
 
-### 步骤 6：把结果写进文档（不做完，lab 不算完成）
+### 步骤 5：把结果写进文档（不写完，lab 不算完成）
 
 | 文件 | 写什么 |
 | --- | --- |
 | `$RUN/README.md` | 结果（逐遍 k、翻转、CP 区间）、判读（交点落在哪）、局限、下一步 |
 | docs/REPORT.md | 新小节「### 2.5.8 −y 过渡区（LAB17）」，插在 2.5.7 之后、## 3. 之前 |
 | docs/DECISIONS.md | 新条目「## D30」（日期 + 标题 + 依据 + 实测 + 决定），写「−y 50% 交点区间」与「过渡区是否需要更多遍」 |
-| docs/STATE.md | 末尾追加「## LAB17 结果」小节；头部「最后更新」改日期 |
+| docs/STATE.md | 末尾追加「## LAB17 结果」小节；头部更新日期字段改成当日 |
 | docs/PLAN.md | LAB16 那条后面加一条 LAB17 勾选项 |
 | docs/ARTIFACT_INDEX.md | 新增一节，列出 run 目录、图、README |
 | README.md | 结果表的扰动行补 −y 45/50 的数字 |
 | docs/handoffs/HANDOFF.md | 只改 §0「下一步」与 §4 P2 状态（仅本地，不提交） |
 
-### 步骤 7：提交
+### 步骤 6：提交
 
 ```bash
 git add -A && git status --short          # 确认只包含这次该提交的东西
@@ -162,16 +158,16 @@ git commit -m "feat(lab17): −y 45/50 N·s 过渡区——20 种子×3 遍定�
 GIT_TERMINAL_PROMPT=0 git -c 'credential.helper=!"/mnt/c/Program Files/Git/mingw64/bin/git-credential-manager.exe"' push origin main
 ```
 
-## 3. 通过判定（我会拿这张表验收）
+## 3. 通过判定（按这张表验收）
 
 - [ ] rep1/rep2/rep3 下 ny_j45 与 ny_j50 各 20 个种子目录，共 120 次评估，无缺格；
 - [ ] 三遍 params.txt 的 sha256 / push / termination 完全一致；
 - [ ] fliprate.md 有两格的逐遍 k、二进制翻转 n/20 + CP 区间、三分类翻转 n/20；
 - [ ] 写出**每个翻转种子的方向**（如 ny_j45 seed 116: rep1=D -> rep2=T）；
 - [ ] 明确写出「−y 的 50% 交点落在 ___–___ N·s 之间」，并给出 45 与 50 的倒地率区间；
-- [ ] 101–105 子集与 LAB13 的 45 = 3/5 对得上，或你解释了为什么对不上；
+- [ ] 101–105 子集与 LAB13 的 45 = 3/5 对得上，或给出了对不上的解释；
 - [ ] README 五节齐全，图 outputs/figures/lab17_ythmids.png 已生成且能看出翻转；
-- [ ] §2 步骤 6 的八处文档全部改到，git status 干净、已 push。
+- [ ] §2 步骤 5 的八处文档全部改到，git status 干净、已 push。
 
 **没过的典型表现**：只有 k 没有区间；把 3 遍当独立样本算 CI；改了判据阈值让数字好看；跳过 README 直接写 REPORT。
 
@@ -209,5 +205,5 @@ GIT_TERMINAL_PROMPT=0 git -c 'credential.helper=!"/mnt/c/Program Files/Git/mingw
 - 结论：**−y 的 50% 交点在 40–45 N·s 之间（线性插值 ≈44.3）**，不是 45–50 —— §0.2 目标 1 达成；假设「45 落在 10–14/20」成立（11–12/20），「50 落在 15–18/20」成立（15/20）。「过渡在 45→60」收窄为 40→50（D30）。
 - 目标 2（复核 LAB13 的 45 = 3/5）：101–105 子集 rep2/rep3 都是 3/5、rep1 是 2/5 → **复现**，不是单遍离群。
 - 目标 3（过渡区是否最不稳）：**是**，`ny_j45` 翻 3/20，高于 `ny_j50` 的 0/20 与 LAB16 `ny_j60` 的 1/20。
-- 读数细节：`runs/20261120-003-lab17-y-transition/README.md`、同目录 `fliprate.md/json`；判分见 `docs/learning/LAB17-prediction.md`。
+- 读数细节：`runs/20261120-003-lab17-y-transition/README.md`、同目录 `fliprate.md/json`。
 - 本轮踩坑：RUN 被设成仓库的 `runs` 本身，三遍落在 `runs/rep1..3`、md/json 写在 `runs/` 根目录；已整体搬进 `runs/20261120-003-lab17-y-transition/`，并在 `scripts/lab12_recovery.sh` / `scripts/lab16_fliprate.sh` 加了「拒绝 runs 根目录」护栏（§4 表末两行）。

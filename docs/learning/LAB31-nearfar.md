@@ -96,11 +96,7 @@ ls -1 data/processed/dance1_000s_20s_gfix.npz data/processed/dance1_020s_20s_gfi
 
 **自检**：sha 不是 f1bc404f 开头 → 停，别训（热启动错了会毁掉可比性）。
 
-### 步骤 1：先写预测（约 3 分钟）
-
-打开 docs/learning/LAB31-prediction.md，在每题下面的「你的答案」写一行再往下。**先写再看结果**，否则这一轮的训练就白跑了。
-
-### 步骤 2：建本次 run 目录（约 1 分钟）
+### 步骤 1：建本次 run 目录（约 1 分钟）
 
 ```bash
 cd ~/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
@@ -123,7 +119,7 @@ ls "$RUN"
 
 > 不要写 `runs/<日期>-001-…` 这种带尖括号的路径：尖括号在 bash 里是重定向，会把路径拆坏。
 
-### 步骤 3：build（检查输入，约 10 秒）
+### 步骤 2：build（检查输入，约 10 秒）
 
 ```bash
 cd ~/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
@@ -133,7 +129,7 @@ LAB31_RUN="$RUN" bash scripts/lab31_nearfar.sh build
 
 预期：打印 6 个 dance1 窗口的 sha 前 8 位（a5961085/3d19b4ea/a4f0f34a/5dbd4a04/6b34de8c/c17ed1fc），然后打印两臂的片段列表，最后一行「两臂都留出：dance1 40–60 s（w040）」。
 
-### 步骤 4：训练（≈2 h 40 – 3 h，可中断续训）
+### 步骤 3：训练（≈2 h 40 – 3 h，可中断续训）
 
 ```bash
 cd ~/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
@@ -151,7 +147,7 @@ RUN=runs/20261129-002-lab31-nearfar
 tail -f "$RUN/train.log"
 ```
 
-**中断了怎么办**：直接重跑步骤 4 的同一条命令。脚本会从 `<run>/arms/<臂>/logs/…/model_*.pt` 里找最新 ckpt，续训到 52998；已经到位的臂会打印「无需再训」并跳过。
+**中断了怎么办**：直接重跑步骤 3 的同一条命令。脚本会从 `<run>/arms/<臂>/logs/…/model_*.pt` 里找最新 ckpt，续训到 52998；已经到位的臂会打印「无需再训」并跳过。
 
 **训练完成后核对**（这一步不做，后面的数字都不可信）：
 
@@ -175,7 +171,7 @@ done
 
 预期：两臂 ckpt_iter 都是 **52998**；near 的 names = fight1_s3_000s_20s / dance1_020s_20s_gfix / dance1_060s_20s_gfix；far = fight1_s3_000s_20s / dance1_000s_20s_gfix / dance1_100s_20s_gfix；ends 都是 [999 1999 2999]；num_envs 4096；max_iterations 3000。
 
-### 步骤 5：评估（≈31 分钟）
+### 步骤 4：评估（≈31 分钟）
 
 ```bash
 cd ~/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
@@ -185,7 +181,7 @@ LAB31_RUN="$RUN" bash scripts/lab31_nearfar.sh eval 2>&1 | tee "$RUN/eval.log"
 
 50 次，逐格打印 `near/w040/seed101` 这样的行；已有 summary.json 的格会打印 skip（断了重跑就是续跑）。
 
-### 步骤 6：出表、按顺序读数（约 2 分钟）
+### 步骤 5：出表、按顺序读数（约 2 分钟）
 
 ```bash
 cd ~/embodiedAI/supermimic-replica/ai-ws/supermimic-dsh
@@ -204,7 +200,7 @@ ls -l outputs/figures/lab31_nearfar.png
 4. 看 MPKPE：两臂**同协议**，可以横向比；但别拿 LAB27 的 13.3 cm 跟它们比——LAB27 只活了 54 帧，误差是在「活着的短窗口」上算的（D42 决定 2）。
 5. 最后看自检窗口与 heldout 的精度，判断「完成度高」是不是又一次「不终止但不准」。
 
-### 步骤 7：填 README、同步文档、提交（约 15 分钟）
+### 步骤 6：填 README、同步文档、提交（约 15 分钟）
 
 1. 把结果填进 `$RUN/README.md`：时间线、两臂主探针表、判定、精度、判读 5 条、局限、文件清单。
 2. 八处文档同步（照 HANDOFF §8）：
@@ -249,14 +245,14 @@ bash /tmp/push_lab31.sh
 
 | 现象 | 原因 | 处理 |
 |---|---|---|
-| `[ERR] RUN 不能是 runs 本身` | RUN 设成了 runs | 用步骤 2 的完整目录名 |
+| `[ERR] RUN 不能是 runs 本身` | RUN 设成了 runs | 用步骤 1 的完整目录名 |
 | `[ERR] 找不到 near 的 ckpt` | 训练没跑或跑在别的 run | 先跑 train，或确认 LAB31_RUN 一致 |
 | `[ERR] ckpt 只到 iter 50001…` | 训练被中断后只做了冒烟 | 重跑 train（自动续训） |
 | OOM / CUDA out of memory | 4096 envs 在 6 GB 上满载 | 关掉浏览器/其他 CUDA 进程；不要减小 envs（会破坏可比性） |
 | 某格一直 skip | 已有 summary.json | 想重跑就 `LAB31_FORCE=1` 再跑 eval |
 | 判定显示 `(无效)` | 自检门 FAIL | 先看该臂训练窗的 summary.json，别解读主探针 |
-| 推送报 `could not read Username` | credential helper 没被单引号包住 | 用步骤 7 的脚本文件推送 |
-| `Command python not found` | 系统没有 python 这个别名 | 核对协议时用 `environment/.venv/bin/python`（步骤 4 末尾那段已改好） |
+| 推送报 `could not read Username` | credential helper 没被单引号包住 | 用步骤 6 的脚本文件推送 |
+| `Command python not found` | 系统没有 python 这个别名 | 核对协议时用 `environment/.venv/bin/python`（步骤 3 末尾那段已改好） |
 
 ---
 

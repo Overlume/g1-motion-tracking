@@ -1,11 +1,11 @@
-# LAB05 — 亲手做一个"只改一处"的训练对照（M3-b）
+# LAB05 — 做一个"只改一处"的训练对照（M3-b）
 
-> 前置：LAB04 已完成（你已经跑过一次 512 env × 100 iter 的冒烟训练，见过 Iteration time / Mean reward / summary.json）。
-> 这一节对应 PLAN 里 M3 的第三条验收："用户亲手改一个有明确意义的参数，先预测后对比"。
+> 前置：LAB04 已完成（已完成一次 512 env × 100 iter 的冒烟训练，见过 Iteration time / Mean reward / summary.json）。
+> 这一节对应 PLAN 里 M3 的第三条验收："改一个有明确意义的参数并做对照"。
 
 ## 1. 要回答的问题
 
-官方预训练策略在 **fight1_s3** 片段上 5 个种子全摔（中位 11.66 s）。我们想知道：
+官方预训练策略在 **fight1_s3** 片段上 5 个种子全摔（中位 11.66 s）。本节要回答：
 
 > 把"根相对世界的水平位置"这一项奖励调强、调尖之后，从官方权重续训 300 次迭代，
 > S3 上的摔倒率 / 根漂移会不会变好？
@@ -35,15 +35,13 @@ return exp(-error / std ** 2)
 - **std**：高斯核的宽度。std 0.3 → 0.15，等价于把"可容忍的位置误差"**减半**：误差 10 cm 时奖励从 exp(-0.111)=0.89 掉到 exp(-0.444)=0.64；误差 20 cm 时从 0.64 掉到 0.17。
 - 注意：`std` 变小不只是"更严格"，也让**误差大时奖励趋近 0**——误差 30 cm 时几乎拿不到任何梯度信号。这就是为什么这件事值得做实验，而不是拍脑袋"调强一定更好"。
 
-## 3. 先写预测（必须，在跑之前）
-
-在 `docs/learning/LAB05-prediction.md` 里写下你的预测与理由（三句以内即可）：
+## 3. 观察点（跑之前先明确）
 
 1. 相对 A 组，B 组在 S3 上的**摔倒次数**会变多、变少还是不变？为什么？
 2. B 组的**根漂移速率**（drift_rate_cm_s）会变好还是变差？
 3. 训练日志里 `Metrics/motion/error_anchor_pos` 这一项，B 组应该比 A 组更大还是更小？为什么？
 
-第 3 题是个陷阱题：奖励变尖以后，**奖励值**当然会变小，但**物理误差**未必。把这两个分清楚，是这一节最重要的收获。
+第 3 项容易弄反：奖励变尖以后，**奖励值**当然会变小，但**物理误差**未必。把这两个分清楚，是这一节最重要的收获。
 
 ## 4. 动手（WSL 里，项目根目录）
 
@@ -57,15 +55,15 @@ bash scripts/lab05_ab_finetune.sh train A
 ```
 
 - 默认 4096 env × 300 iter，seed 0，动作 `data/processed/fight1_s3_000s_20s.npz`，从 `scratch/model_49999.pt` 续训 300 次（49999 → 50298）。
-- 脚本会先校验 config 的 sha256 必须是原始值（`f756b4d0…b9a82`），否则直接拒绝——防止你拿着改过的配置跑"对照组"。
+- 脚本会先校验 config 的 sha256 必须是原始值（`f756b4d0…b9a82`），否则直接拒绝——防止拿改过的配置跑"对照组"。
 - 产物：`runs/YYYYMMDD-NNN-m3b-a-finetune/`（command.txt、params.txt、cfg_snapshot.py、train.log、vram_mib.txt、logs/…/model_50000/50100/…/50298.pt）。
-- 训练时另开一个终端看：`nvidia-smi -l 1`（看显存和 GPU 利用率），以及 `free -h`（LAB04 你忘了看的那个）。
+- 训练时另开一个终端看：`nvidia-smi -l 1`（看显存和 GPU 利用率），以及 `free -h`（LAB04 未看的那个）。
 
-### 4.2 亲手改两行
+### 4.2 改两行
 
 把第 212 行 `weight=0.5,` 改成 `weight=1.0,`；把第 213 行里的 `"std": 0.3` 改成 `"std": 0.15`。
 
-改完自己检查一遍（应该只差这两行）：
+改完检查一遍（应该只差这两行）：
 
 ```bash
 diff -u runs/*-m3b-a-finetune/cfg_snapshot.py repos/mjlab_research/src/mjlab/tasks/tracking/tracking_env_cfg.py
@@ -108,13 +106,13 @@ cp runs/*-m3b-a-finetune/cfg_snapshot.py repos/mjlab_research/src/mjlab/tasks/tr
 sha256sum repos/mjlab_research/src/mjlab/tasks/tracking/tracking_env_cfg.py   # 应等于 f756b4d0…b9a82
 ```
 
-`scripts/lab05_ab_finetune.sh` 的 `train A` 也会替你守住这条线（sha 不对就拒绝），但收尾还原仍然要你亲手做一次。
+`scripts/lab05_ab_finetune.sh` 的 `train A` 也会校验这条线（sha 不对就拒绝），但收尾还原仍须手动做一次。
 
 ## 7. 常见坑
 
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |
-| `train A` 报 config sha256 不是 A 态 | 你上一轮改过没还原 | 按第 6 节还原，再跑 |
+| `train A` 报 config sha256 不是 A 态 | 上一轮改过没还原 | 按第 6 节还原，再跑 |
 | `train B` 报 `期望只改 2 行` | 顺手改了别的（比如 std 别的项） | 看 /tmp/lab05_diff.txt，只保留这两行 |
 | `train B` 报 `config 与 A 组完全相同` | 改了没保存 / 改错文件 | 检查 `sed -n '210,215p'` 那个文件 |
 | 日志里 `Iteration time: -1.65s` | WSL2 墙上时钟跳变，不是训练出错 | 忽略负值样本；report 已统计其个数 |
@@ -126,7 +124,7 @@ sha256sum repos/mjlab_research/src/mjlab/tasks/tracking/tracking_env_cfg.py   # 
 - [ ] A、B 两个 run 目录齐全，`params.txt` 里除 cfg_sha256 外全部相同
 - [ ] `diff_A.txt` 只有 2 行改动
 - [ ] 两组的 `model_50298.pt` 都能被 `scripts/replay_policy.py` 读回（可选，一条命令即可）
-- [ ] `comparison.md` 有 5 个种子的分布，且你的结论没有拿单次 fall_step 说事
+- [ ] `comparison.md` 有 5 个种子的分布，且结论没有拿单次 fall_step 说事
 - [ ] config 已还原，sha256 与原始值一致
 
 
@@ -147,7 +145,5 @@ sha256sum repos/mjlab_research/src/mjlab/tasks/tracking/tracking_env_cfg.py   # 
 
 1. **300 iter 就不摔了，但不等于学会。** 官方预训练策略在 S3 上 5/5 摔倒，续训 300 iter（官方预算的 0.6%）后两组都跑满 999 步；可 root 误差 43/53 cm，只有根相对姿态 R-MPKPE 5.7/6.0 cm 还不错。看结果必须同时报“摔不摔”和“跟得准不准”。
 2. **把 std 从 0.3 收到 0.15 反而更差。** 奖励核 `exp(-d^2/std^2)` 在 d≈0.45 m 处的梯度幅值从 ≈1.05 掉到 ≈4.9e-3，权重 x2 补不回来——核宽决定“信号有没有”，权重只决定“信号多强”。以后调这个奖励，先保 std 与期望误差同量级，只动 weight。
-
-三道预测的判分：Q1 结论对（0/5 vs 0/5，但理由不完整——真正该预测的是“两组都不摔了”）；Q2 错（0.06 -> 0.70 cm/s）；Q3 错（0.386 -> 0.508 m）。Q2 与 Q3 其实在量同一件事，同方向错说明是一个判断错误，不是两处笔误。
 
 下一步见 `docs/PLAN.md` 的“下一步（二选一）”。
