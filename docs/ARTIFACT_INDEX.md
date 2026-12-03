@@ -34,7 +34,7 @@
 - scripts/eval_repro.sh — 同种子两次评估并对比
 - outputs/videos/model_49999/960x540/ — 960x540 回放视频、gif、抽帧
 - environment/logs/replay_960x540.log、eval_tracking.log、eval_tracking_repro.log、train_smoke_512env.log、train_scale_1024env.log、train_scale_4096env.log
-- docs/learning/LAB01-first-run.md — 用户手做的第一个实验（回放、显存采样、改参数、读代码）
+- docs/learning/LAB01-first-run.md — 第一个手做实验（回放、显存采样、改参数、读代码）
 
 ## 2026-11-13 阶段 2
 
@@ -44,11 +44,11 @@
 - data/processed/gmr/ —— 重定向中间产物（pkl/csv）
 - data/processed/fight1_s2_134s_20s.npz —— fight1_subject2 的 134.6-154.6 s 片段（600 帧 30fps -> 999 帧 50fps）
 - runs/20261113-001-retarget/ —— 本次重定向与回放的实验记录
-- docs/learning/LAB02-retarget-own-clip.md —— 用户手做：fight1_subject3 重定向 + 转换 + 评估
+- docs/learning/LAB02-retarget-own-clip.md —— 手做：fight1_subject3 重定向 + 转换 + 评估
 - runs/20261113-002-eval-fight/README.md —— fight 片段量化评估（与 dance 对照表）
 
 
-## 2026-11-13 16:20 新增（诊断与修复）
+## 2026-11-13 新增（诊断与修复）
 
 - scripts/replay_policy.py —— 重写：1 env 默认、逐帧 RESET 日志、episode_log.json、--ignore-terminations
 - scripts/eval_tracking.py —— 重写 v2：分段统计、reset 记录、motion_frame_furthest、drift_rate_cm_s
@@ -59,13 +59,13 @@
 - runs/20261113-008-continuous-render/ —— 修复后的连续录像（S2/S3，0 reset）
 - runs/20261113-009-eval-s2-cont/ —— S2（关 termination）：4.28 s 摔倒、root_err 末值 289.7 cm
 - outputs/videos/model_49999/960x540/fight_s2_cont/、fight_s3_cont/ —— 连续录像 + contact_2fps.png + episode_log.json
-- docs/learning/LAB03-verify-no-reset.md —— 用户手做：验证 reset 已记录、录像不再重复
+- docs/learning/LAB03-verify-no-reset.md —— 手做：验证 reset 已记录、录像不再重复
 
 
 ## 2026-11-14 新增（LAB03 复盘与可复现性）
 
 - scripts/motion_stats.py —— npz 运动学统计（路径长度、净位移、平均/最大速度、x/y 范围、逐秒分解）
-- docs/learning/LAB03-verify-no-reset.md —— 已补“我的记录”：用户 6 问作答 + 批改 + 新发现
+- docs/learning/LAB03-verify-no-reset.md —— 已补“记录”节与新发现
 - runs/20261113-010/011-eval-s3-repro/ —— 同 seed=0、DR 开，跑两次：fall None / 781
 - runs/20261113-012/013-eval-s3-nodr/ —— 关 DR，跑两次：fall 424 / 380
 - runs/20261113-014/015-eval-dance1-nodr/ —— dance1 1500 步 ×2：root_err 7.730 / 7.693（差 0.5%）
@@ -83,7 +83,7 @@
 - docs/GITHUB_UPLOAD_PLAN.md：GitHub 上传清单与提交计划
 - environment/requirements.txt：uv pip freeze（142 行）
 
-## 2026-11-14 15:20 交接（历史）
+## 2026-11-14 交接（历史）
 
 - `docs/handoffs/HANDOFF.md`（仅本地，`.gitignore` 已排除，不随仓库分发）— **唯一**交接文档；2026-11-20 把 `20261114-1520` / `20261118-2055` / `20261119-1500` / `20261120-1120` 四份旧交接合并成这一份并删除旧文件（D29）
 - outputs/videos/model_49999/960x540/cam_default_dance1/：相机定稿证据（follow，4 env）
@@ -109,22 +109,19 @@
 - docs/learning/LAB11-posture-audit.md — LAB11 讲义（终止 ≠ 倒地，零 GPU 统计）
 - scripts/lab12_recovery.sh — LAB12 恢复实验（run/report/show；6 格 × 5 种子，--ignore-terminations，推后 3 s）
 - scripts/lab12_recovery_report.py — LAB12 判分器（stable / transient / down，输出 recovery.md/json）
-- docs/learning/LAB12-recovery.md — LAB12 讲义（缺口、判据、四道预测题、读数顺序、坑表）
+- docs/learning/LAB12-recovery.md — LAB12 讲义（缺口、判据、读数顺序、坑表）
 - runs/20261119-001-lab12-recovery/ — LAB12 恢复实验（6 格 × 5 种子，termination 关，推后 3 s；2 稳 / 5 恢复 / 23 倒地）
 - scripts/lab12_plot.py — LAB12 分类堆叠图（outputs/figures/lab12_recovery.png）
 - outputs/figures/lab12_recovery.png — 报告用图：每格 5 种子的结局构成
-- docs/learning/LAB12-prediction.md — 用户四题 + 实测答案 + 判分（0.5/5）与错误模式
 - scripts/lab13_mid_impulse.sh — LAB13 薄封装（LAB12 评估+判分，tag lab13-mid-impulse，格 nx_j40/nx_j45/ny_j40/ny_j45）
-- docs/learning/LAB13-mid-impulse.md — LAB13 讲义（为什么选 400/450、5 道预测题、读数顺序、坑表）
+- docs/learning/LAB13-mid-impulse.md — LAB13 讲义（为什么选 400/450、读数顺序、坑表）
 - runs/20261119-002-lab13-mid-impulse/ — LAB13 冲量中点扫描（−x/−y × 400/450 N·s × 5 种子；证明非单调，D23）
-- docs/learning/LAB13-prediction.md — 用户五题 + 判分（1.5/5）与“默认单调”错误模式
 - docs/handoffs/HANDOFF.md — 交接（唯一文件；含 LAB16 结论与 D28，2026-11-20 合并）
 
 
 ## 2026-11-19（LAB14 就绪）
 
-- docs/learning/LAB14-replication.md — LAB14 讲义（同配置重跑 3 遍测噪声底；5 道预测题、读数顺序、判读规则、通过标准）
-- docs/learning/LAB14-prediction.md — LAB14 预测模板（待用户填写）
+- docs/learning/LAB14-replication.md — LAB14 讲义（同配置重跑 3 遍测噪声底；读数顺序、判读规则、通过标准）
 - scripts/lab14_replicate.sh — LAB14 重复实验（run/report/show；每遍写 <run>/rep<N>/，复用 LAB12 评估与判分）
 - scripts/lab14_compare.py — LAB14 汇总比较（每格×每遍计数、逐种子矩阵、噪声判定、与 LAB13 基线对照）
 
@@ -134,7 +131,7 @@
 - scripts/lab32_twoseg.sh：build/train/eval/report/status；单臂 2 段打包，训练可中断续训，评估按 summary.json 跳过，拒绝 RUN=runs，评估前校验 iter ≥ 52998
 - scripts/lab32_report.py：主探针 6 行对照表 + 自检门 + (T)/(S)/(M)/(X) 判定 + 精度/同视界 + 双面板图
 - outputs/figures/lab32_twoseg.png：主探针柱状 + 「完成度 vs MPKPE」散点
-- 讲义 docs/learning/LAB32-twoseg.md、预测 docs/learning/LAB32-prediction.md（未作答，只给参考回答）
+- 讲义 docs/learning/LAB32-twoseg.md
 - 结论：2 段 2999 帧 0.302 vs 3 段 2999 帧 0.999 → 阈值是「至少 3 段」不是总帧数；数据侧关门。D48。
 ## 2026-11-30（LAB31 near vs far）
 
@@ -143,7 +140,7 @@
 - scripts/lab31_report.py：主探针 5 行对照表 + 自检门 + (N)/(F)/(X)/(M) 判定 + 精度列 + 双面板图
 - scripts/lab31_audit.py：同视界审计（截到 done 帧；held-out 按种子配对 K_s）
 - outputs/figures/lab31_nearfar.png：主探针柱状 + 「完成度 vs MPKPE」散点
-- 讲义 docs/learning/LAB31-nearfar.md、预测 docs/learning/LAB31-prediction.md（未作答，只给参考回答）
+- 讲义 docs/learning/LAB31-nearfar.md
 - 结论：3 段（≈3000 帧）就够、邻接无关（near/far Δ = 0.000）；2 → 3 段是阈值；w040 MPKPE 19–21 cm 仍是自检窗的 2–3 倍。D47。
 
 ## 2026-11-29（LAB30 留两窗训练）
@@ -163,7 +160,7 @@
 - run：`runs/20261126-001-lab28-window-curve/`（README、`lab28_curve.md|json`、`lab28_audit.md|json`、`eval.log`；eval/ 下 120 个 seed 目录不入库）
 - 脚本：`scripts/lab28_window_curve.sh`（build/run/report/show）、`scripts/lab28_report.py`（完成度/存活两张表 + 逐种子配对 + 形状描述 + 双面板图）、`scripts/lab28_audit.py`（零 GPU：参考难度 / 内容新颖度 / 首段对齐误差 + Spearman）
 - 图：`outputs/figures/lab28_window_curve.png`
-- 文档：`docs/learning/LAB28-window-curve.md`、`docs/learning/LAB28-prediction.md`
+- 文档：`docs/learning/LAB28-window-curve.md`
 - 数据（不入库，.gitignore 忽略 data/processed）：`data/processed/dance1_{000,020,040,060,080,100}s_20s_gfix.npz`（sha 前 8 位 a5961085 / 3d19b4ea / a4f0f34a / 5dbd4a04 / 6b34de8c / c17ed1fc）
 
 ## 2026-11-26（LAB27 多片段联合训练）
@@ -173,7 +170,7 @@
 - scripts/lab27_multiclip_train.py — 多片段打包 + 训练（packed 目录绕开 mjlab 单路径校验，可中断续训）
 - scripts/lab27_eval.sh、scripts/lab27_report.py — 4 窗口 × 10 种子 × 2 策略评估与出表
 - data/processed/dance1_000s_20s_gfix.npz、dance1_060s_20s_gfix.npz — 校正后片段（不入库，sha 见 run README）
-- docs/learning/LAB27-multiclip.md、LAB27-prediction.md — 讲义与参考回答
+- docs/learning/LAB27-multiclip.md — 讲义
 - outputs/figures/lab27_multiclip.png — 完成度 + 存活帧双面板图
 
 ## 2026-11-25（LAB21 世界系根位姿观测）
@@ -193,7 +190,7 @@
   s2_134s 59.0 mm、dance1 53.3 mm（接触 90%）；只有 held-out 段 s3_120s 合格（16.7 mm）。
   Part B（M4 5 种子）：骨盆比参考**低 1.70–1.76 cm**（均值 −1.62，|Δ|>2 cm 占 47–48%），同批 root_err 均值 3.79–4.12 cm。
 - run：runs/20261125-002-lab22-foot-contact（README 86 行 + foot_audit.md/json + policy_offset.md/json；Part A 82 s + Part B <1 s，纯 CPU）。
-- 讲义/预测：docs/learning/LAB22-foot-contact.md（§7 已填实测）、LAB22-prediction.md（判分 1.5/8）。
+- 讲义：docs/learning/LAB22-foot-contact.md（§7 已填实测）。
 - 工具：scripts/lab22_foot_audit.py（4 段逐帧 FK、脚底 7 块 box 的角点最低 z、接触/腾空/悬空/判定）、scripts/lab22_policy_offset.py（metrics.csv 的 pelvis_z − ref_pelvis_z）。
 - 图：outputs/figures/lab22_foot_audit.png（左：四段最低脚底曲线；右：各段最大穿地柱状 + 20/50 mm 参考线）。
 - 决策：docs/DECISIONS.md D41（重定向闸门：max ≤20 mm 且 p99 ≤20 mm；引用 root 误差必须带参考质量限定）。
@@ -205,7 +202,7 @@
   → 交点 M4 ≈44.4（自检通过）→ f30 **≈51.8 N·s（+7.4）**；非倒地 root 中位 45/50/55 = 87.2 / 110.8 / 120.8 cm，退让占比 82% → 100%；
   翻转 ny_j50 5/20（103 擦边、104/107/110/115 双稳态）、ny_j55 1/20（D40）。
 - run：`runs/20261125-001-lab26-y-f30-mid`（README 9 节 + `lab26_ymid.md|json` + rep1..3 各 40 个 summary.json；63.0 min，31.5 s/次）。
-- 讲义/预测：`docs/learning/LAB26-y-f30-mid.md`（§7 已填实测）、`LAB26-prediction.md`（本次未作答，直接给参考回答 + 实测对照）。
+- 讲义：`docs/learning/LAB26-y-f30-mid.md`（§7 已填实测）。
 - 工具：`scripts/lab26_ymid.sh`（run/report/status/show，断点续跑，启动校验 ckpt sha）、`scripts/lab26_report.py`（曲线 + 交点插值 + 三型 + 逐遍 Fisher）。
 - 图：`outputs/figures/lab26_ymid.png`（左：−y 倒地率曲线 M4 vs f30；右：非倒地 root 误差）。
 - 决策：`docs/DECISIONS.md` D40。
@@ -218,7 +215,7 @@
   −y：ny_j60 **20/20/20**（f30 也全倒）、ny_j45 **0/0/0**（M4 34/60，p=1.45e-4/1.45e-4/4.51e-5；49/60 退让、root 87.2、
   骨盆 0.473–0.474 m 未触地）→ 「−y 无收益」「DR 只对 −x 有效」只在 60 N·s 饱和点成立（D39）。
 - run：`runs/20261124-001-lab25-converge`（README + `lab25_converge.md|json` + 4 个臂的 `perturb/summary.json`）。
-- 讲义/预测：`docs/learning/LAB25-converge.md`（§7 已填实测）、`LAB25-prediction.md`（判分 2.5/8 ≈ 1.6/5）。
+- 讲义/结果：`docs/learning/LAB25-converge.md`（§7 已填实测）。
 - 工具与修正：`scripts/lab25_dr_seed.sh`、`scripts/lab25_report.py`（root 中位改为三遍池化、图改池化倒地率）。
 - 图：`outputs/figures/lab25_converge.png`（左：nx_j60 跨 seed 池化；右：f30 的 −y 扩测）。
 - 决策：`docs/DECISIONS.md` D39（另见 D35 补注、D38 决定 3/6 的完成标注）。
@@ -239,7 +236,7 @@
 - scripts/lab23_report.py — 三数口径汇总（k、root 中位、擦边/漂移/退让计数）+ Fisher 逐遍 p + 基线对照（M4/LAB20）
 - docs/DECISIONS.md — D37（逐档报三数；held-out 崩塌与档位无关；三型扩展）；D36 补注
 - docs/REPORT.md — §2.5.15 + §3 第 11 条 + §4 第 4/9/10 条改写 + 第 11 条新增
-- docs/learning/LAB23-dr-ablation.md、docs/learning/LAB23-prediction.md（判分 1.5/8 ≈ 0.9/5）
+- docs/learning/LAB23-dr-ablation.md — 讲义
 
 ## 2026-11-22（A1 判定口径审计）
 
@@ -257,7 +254,7 @@
 - scripts/lab20b_perturb.sh、scripts/lab20b_compare.py — 三遍 + 判分 + 翻转 + 图；Fisher + 逐种子配对对比；scripts/lab16_report.py 新增 `--intro`
 - docs/DECISIONS.md — D35（DR 收益 = 退让式不倒地；鲁棒性拆成失败率 + 扰动后误差）；D34 补注
 - docs/REPORT.md — §2.5.13 + §3 第 9 条 + §4 第 9/10 条 + §7 第 1 条
-- docs/learning/LAB20b-robust.md（讲义 §7 实测）、docs/learning/LAB20b-prediction.md（判分 2.5/8 ≈ 1.6/5）
+- docs/learning/LAB20b-robust.md（讲义 §7 实测）
 
 ## 2026-11-22（LAB20 训练期 DR 结果）
 
@@ -267,7 +264,6 @@
 - scripts/lab20_eval.sh — 2 策略 × 3 窗口 × N 种子评估封装（dr ckpt 排除 pretrained/）
 - scripts/lab20_report.py — 完成度配对表 + 图（--figure）
 - docs/learning/LAB20-dr.md — LAB20 讲义（含 ckpt sha 核对与「pretrained 陷阱」FAQ）
-- docs/learning/LAB20-prediction.md — 5 题 + 结果 + 判分 3/8（1.9/5）与参考回答
 - docs/DECISIONS.md — D34：DR 加强负结果、held-out 降级为「窗口记忆」指标、评估必须核对 ckpt sha
 
 ## 2026-11-21（LAB19b 结果）
@@ -276,7 +272,7 @@
 - `outputs/figures/lab19b_px100.png`：单格 3 行 × 20 列判定矩阵（无 down，104/107/109/110/112/113 有 S↔T 条纹）
 - `docs/REPORT.md` §2.5.11：+x 边界收窄到 100–120、stable 份额非单调、三分类翻转 6/20
 - `docs/DECISIONS.md` D33：边界区间写法、不补 px_j110、新观察只作记录、down 与 S/T 两种翻转都要报
-- `docs/learning/LAB19b-px100.md`（讲义 §7）、`docs/learning/LAB19b-prediction.md`（参考回答；本次未判分）
+- `docs/learning/LAB19b-px100.md`（讲义 §7）。
 - `README.md` 结果表、`docs/STATE.md`、`docs/PLAN.md` 已同步
 
 ## 2026-11-21（LAB19 结果）
@@ -285,7 +281,7 @@
 - `outputs/figures/lab19_symmetry.png`：四向 4 面板判定矩阵（三遍全同，无竖条纹）
 - `docs/REPORT.md` §2.5.10：四向边界顺序 +y < −y < −x < +x
 - `docs/DECISIONS.md` D32：四向排序、「80 起全倒」对 +x 作废、翻转 0/80 的对照
-- `docs/learning/LAB19-symmetry.md`（讲义 §7）、`docs/learning/LAB19-prediction.md`（判分 2.2/5 + 参考回答）
+- `docs/learning/LAB19-symmetry.md`（讲义 §7）。
 - `README.md` 结果表、`docs/STATE.md`、`docs/PLAN.md` 已同步
 
 ## 2026-11-21（LAB18 结果）
@@ -294,13 +290,12 @@
 - `outputs/figures/lab18_x70.png`：种子 × 遍判定矩阵（可见 102/104/112/113 的 rep1 竖条纹）
 - `docs/REPORT.md` §2.5.9：−x 第二分点与交点 65–70（≈68）
 - `docs/DECISIONS.md` D31：交点定位、两向差 ≈23–24、翻转单向化记入局限
-- `docs/learning/LAB18-x70.md`（讲义）、`docs/learning/LAB18-prediction.md`（判分 2.5/5）
+- `docs/learning/LAB18-x70.md`（讲义）。
 - 脚本沿用 `scripts/lab16_fliprate.sh` + `scripts/lab16_report.py`（--title / --figure-title）
 
 ## 2026-11-20（LAB18 就绪）
 
 - docs/learning/LAB18-x70.md — LAB18 讲义（`nx_j70`，60 次 ≈32 min；为什么是 70 不是 55/65/75、三种结果的判读、分支预案）
-- docs/learning/LAB18-prediction.md — LAB18 预测模板（5 题，待用户填写）
 
 ## 2026-11-20（LAB17 −y 过渡区）
 
@@ -308,7 +303,6 @@
 - outputs/figures/lab17_ythmids.png — 种子 × 遍判定矩阵（可见 `ny_j45` 的 102/109/115 竖条纹）
 - docs/DECISIONS.md — D30：−y 50% 交点 40–45；过渡区中心翻转 3/20，把「≥3 遍」扩到过渡区全部格；40 N·s 的 0/5 必须带 5 种子上界
 - docs/REPORT.md — §2.5.8 −y 过渡区；§2.5.6 结论 1、§2.5.4 更正块、§3 发现 5 补 LAB17 收窄
-- docs/learning/LAB17-prediction.md — 判分 2.2/5
 - docs/learning/LAB17-y-transition.md — 讲义（含「RUN 不能是 runs 本身」警告与 runs 根目录自检）
 - scripts/lab12_recovery.sh、scripts/lab16_fliprate.sh — 加「拒绝 runs 根目录」护栏（LAB17 事故后）
 - scripts/lab16_report.py — 新增 `--title` / `--figure-title`（图标题用 ASCII，避免中文字形缺失）
@@ -319,7 +313,6 @@
 - scripts/lab16_fliprate.sh — LAB16 run/report/show（rep1 引用 LAB15；新跑 rep2/rep3，复用 LAB12 的评估与判分）
 - scripts/lab16_report.py — 翻转率统计（每格×每遍、逐种子矩阵、二进制/三分类翻转 + Clopper–Pearson CI、判定规则、种子×遍矩阵图）
 - docs/learning/LAB16-fliprate.md — LAB16 讲义（三档判定规则、读数顺序、通过标准、五个坑）
-- docs/learning/LAB16-prediction.md — LAB16 预测模板（待用户填写）
 - docs/DECISIONS.md — D28：边界格写区间 + 核心集；翻转分「判据擦边」与「rollout 双稳态」；边界格默认 ≥3 遍
 - docs/REPORT.md — §2.5.7 边界判定翻转率
 - outputs/figures/lab16_flipmatrix.png — 种子 × 遍判定矩阵
@@ -329,7 +322,6 @@
 - runs/20261120-001-lab15-boundary20/ — 4 格 × 20 种子 = 80 次；60 N·s 时 −x 6/20 vs −y 19/20（p=3.9e-5）；80 档两向 20/20（README + boundary20.md/json + recovery）
 - docs/DECISIONS.md — D26：两向边界不同（−y 过渡 45→60，−x 60→80）；D27：判据附近的判定会翻转，边界格 k/N 带 ±1 种子
 - docs/REPORT.md — §2.5.6 新增；§2.5.4 结论 2/3 更正
-- docs/learning/LAB15-prediction.md — 判分 2.0/5
 - outputs/figures/m5_impulse_sweep.png — 60/80 换成 20 种子点
 
 ## 2026-11-20（LAB15 就绪 + lab13b 补跑）
@@ -337,7 +329,6 @@
 - scripts/lab15_boundary20.sh — LAB15 薄封装（run/report/show；4 格 × 20 种子 = 80 次）
 - scripts/lab15_report.py — LAB15 统计（k/N + Clopper–Pearson 95% CI + Fisher 精确检验 + 图）
 - docs/learning/LAB15-boundary20.md — LAB15 讲义（为什么 20 种子、读数顺序、通过标准、五个坑）
-- docs/learning/LAB15-prediction.md — LAB15 预测模板（待用户填写）
 - runs/20261119-001-lab13b-true-mid/ — 补跑 20 次（20/20 down；原始逐次文件仅本地，1.7 MB）+ README §6 数值漂移表
 - docs/DECISIONS.md — D25 补充条：倒地/翻滚类样本的单次数值不可复现，引用时报 3 遍中位数
 
@@ -346,7 +337,6 @@
 - runs/20261119-001-lab14-replicate/ — 2 格 × 5 种子 × 3 遍 = 30 次重复评估；判定层零变化，数值层有位级抖动（README + replication.md/json + rep<N>/）
 - docs/DECISIONS.md — D25：重跑噪声判定层为 0；“再跑一遍”不能替代加种子；边界写成倒地率 + N
 - docs/REPORT.md — §2.5.5 可重复性节
-- docs/learning/LAB14-prediction.md — 判分 3.0/5
 
 ## 2026-11-19（LAB13 更正 + LAB13b 补测）
 
@@ -355,7 +345,6 @@
 - docs/REPORT.md — §2.5.4 重写（六点单调表；5/5 从 80 N·s 起，边界 60–80 N·s）；§3 发现 5 更新
 - README.md — 扰动结果行改为冲量口径 + 单调结论
 - docs/learning/LAB13-mid-impulse.md — 顶部更正注 + §9 补测读数
-- docs/learning/LAB13-prediction.md — 按 80/90 N·s 重判 2.5/5（旧 1.5/5 作废）
 - docs/learning/LAB14-*.md / scripts/lab14_*.* — 重跑格改为 −y 60 / 80 N·s
 
 
@@ -367,7 +356,6 @@
 - scripts/lab33_figure.py — 双面板图（完成度 vs QC@20；near/far/LAB30 逐种子）
 - outputs/figures/lab33_quality.png — 上述图（REPORT §2.5.27 引用）
 - docs/learning/LAB33-quality.md — 讲义（定义、预注册判据、八条判定对答案、五坑、LAB34 规格、§7 实测）
-- docs/learning/LAB33-prediction.md — 预测（用户未作答，5 题参考回答）
 - docs/DECISIONS.md — D49：主尺改 QC@20 + TTFB@20；LAB34 = 训练期误差预算终止
 - docs/REPORT.md — §2.5.27 + §3 第 23 条 + §4 第 23 条
 
@@ -379,7 +367,6 @@
 - scripts/lab34_virtual_term.py — 离线虚拟终止屏（far 干净 rollout × 滑动起点，预测不同 th/win 下的 episode 砍伐中位长度）
 - outputs/figures/lab34_budget.png — report 双面板图（REPORT §2.5.28 引用）
 - docs/learning/LAB34-budget-term.md — 讲义 §7 实测与讲评（含 w000 vs w100 选择性存活、为什么 (X) 不进 (C)）
-- docs/learning/LAB34-prediction.md — 预测 5 题参考回答（用户未作答 → 不判分）
 - docs/DECISIONS.md — D50：硬终止线关门，LAB35 = 奖励侧（r = −mpkpe_cm/20）
 - docs/REPORT.md — §2.5.28 + §3 第 24 条 + §4 第 24 条
 
@@ -396,7 +383,6 @@
 - scripts/lab35_diag_ee.py — 逐末端 z 误差 rollout 诊断（5 种子 × 2 臂，定位 right_wrist_yaw_link）
 - outputs/figures/lab35_reward.png — report 双面板图（REPORT §2.5.29 引用）
 - docs/learning/LAB35-mpkpe-reward.md — 讲义 §7 实测与讲评
-- docs/learning/LAB35-prediction.md — 预测 5 题参考回答（用户未作答 → 不判分）
 - docs/DECISIONS.md — D51：mean vs max 错配，LAB36 = 逐末端 z 最大惩罚
 - docs/REPORT.md — §2.5.29 + §3 第 25 条 + §4 第 25 条
 
@@ -412,7 +398,6 @@
 - scripts/lab36_diag_zspike.py — 关掉 ee 终止跑 8 s，记录 4 末端 |z| 尖峰（far / reward / eez × 3 种子）
 - outputs/figures/lab36_eez.png — report 双面板图（REPORT §2.5.30 引用）
 - docs/learning/LAB36-eez-reward.md — 讲义 §7 实测与讲评
-- docs/learning/LAB36-prediction.md — 预测 5 题参考回答（用户未作答 → 不判分）
 - docs/DECISIONS.md — D52：时间平均 vs 瞬时最大，LAB37 = ee-z 权重定标 4.0
 
 ## 2026-12-02（LAB37 结果）
@@ -424,7 +409,6 @@
 - scripts/lab37_report.py — 四臂对照（far / reward / eez / eez4）+ 两个奖励项核验 + (A)/(B)/(C)/(X)
 - outputs/figures/lab37_eez4.png — report 双面板图（REPORT §2.5.31 引用）
 - docs/learning/LAB37-eez4-reward.md — 讲义 §7 实测与讲评
-- docs/learning/LAB37-prediction.md — 预测 5 题参考回答（用户未作答 → 不判分）
 - docs/DECISIONS.md — D53：奖励侧精度路线关门，far 锁定交付基线，LAB38 = far 第二训练 seed
 
 ## 2026-12-02（LAB38 结果）
@@ -436,7 +420,6 @@
 - scripts/lab38_report.py — far vs far_s1 逐种子配对 + 协议核验 + (A)/(B)/(C)/(X)
 - outputs/figures/lab38_seed.png — report 双面板图（REPORT §2.5.32 引用）
 - docs/learning/LAB38-seed.md — 讲义 §7 实测与讲评
-- docs/learning/LAB38-prediction.md — 预测 5 题参考回答（用户未作答 → 不判分）
 - docs/DECISIONS.md — D54：交付基线按两 seed 报、不再加 seed、转交付收尾
 
 ## 2026-12-02（交付收尾）
@@ -452,7 +435,6 @@
 - scripts/lab39_protocol.sh — far15 协议回归 build/train/eval/report/status
 - scripts/lab39_report.py — far s0 / far s1 / far15 三臂 + 协议核验 + (A)/(B)/(C)/(X)
 - docs/learning/LAB39-root-weight.md — 讲义（漂移证据、设计、判据、命令、FAQ、完成判定）
-- docs/learning/LAB39-prediction.md — 预测 5 题（参考回答待结果后写）
 - docs/DECISIONS.md — D55：协议漂移与 LAB39 判据
 
 ## 2026-12-02（LAB39 结果）
@@ -462,7 +444,7 @@
 - outputs/figures/lab39_root_w15.png — 三柱 + 逐种子 QC@20 双面板图（REPORT §2.5.33 引用）
 - docs/REPORT.md — §2.5.33 + §3 第 29 条 + §4 第 29 条
 - docs/DECISIONS.md — D56：1.5 不采纳、交付保持 0.5 两 seed、不再开权重实验
-- docs/learning/LAB39-root-weight.md — 讲义 §7 实测与讲评、预测参考回答（用户未作答 → 不判分）
+- docs/learning/LAB39-root-weight.md — 讲义 §7 实测与讲评
 
 ## 2026-12-03（v1.0 结项）
 

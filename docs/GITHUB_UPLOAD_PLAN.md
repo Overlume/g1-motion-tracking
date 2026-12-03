@@ -1,9 +1,9 @@
 # GitHub 上传计划
 
-> **历史计划**：本文是 2026-11-14 制定的上传计划。仓库已于 2026-11-18 上传（public），当前 `main` 已有 30 余次提交（持续增长）；实际提交划分与本文"8 次提交"计划的对应关系未逐条核对（见 HANDOFF §3.3 B）。
+> **历史计划**：本文是 2026-11-14 制定的上传计划。仓库已上传（public），当前 `main` 已有 30 余次提交（持续增长）；实际提交划分与本文"8 次提交"计划的对应关系未逐条核对（见 HANDOFF §3.3 B）。
 
 版本：v1，2026-11-14。目标：项目结束后把`supermimic-dsh`上传到一个 **public** 仓库，
-用来证明"我独立做过 G1 动作模仿 + 受控扰动"，并让别人能按 README 重跑。
+用来证明独立完成过 G1 动作模仿 + 受控扰动，并让读者能按 README 重跑。
 
 ---
 
@@ -202,15 +202,15 @@ Verification: runs/20261116-00*/summary.json
 | 想放 960x540 mp4 展示 | 单文件 6 MB，多次提交会撑大历史 | 只放 `preview.gif`（≤3 MB）或 Release 附件 |
 | 别人 clone 后无法复现 | 缺 mjlab/GMR 固定版本 | README 固定 commit + `requirements.txt` |
 | 派生数据合规 | 传 npz 违反 ND | 只传生成脚本 + 原始 BVH 的 sha256 + 选择窗口的帧号 |
-| 检查点不可得 | 官方 URL 失效 | 记录 sha256，允许用户自行下载；不镜像分发 |
+| 检查点不可得 | 官方 URL 失效 | 记录 sha256，允许自行下载；不镜像分发 |
 
 
-## 8. 本仓库实测状态（2026-11-14 14:15）
+## 8. 本仓库实测状态（2026-11-14）
 
 - git 仓库已初始化（branch `master`，**尚无任何 commit**）。
 - `environment/requirements.txt` 已生成：`uv pip freeze`，142 行，torch 2.15.0 / mujoco 3.16.0 / mujoco-warp 3.16.0 / warp-lang 1.19.0 / rsl-rl-lib 5.5.2。注意 `mjlab` 是 editable 安装（`-e repos/mjlab_research`），freeze 里不出现，README 要单独写。
 - `.gitignore` 已换成第 3 节的 `runs` 白名单版本，并实测验证：
-  - `git add -A --dry-run` 会纳入 **92 个文件 / 约 18.0 MB**（2026-11-14 15:15 复核）；
+  - `git add -A --dry-run` 会纳入 **92 个文件 / 约 18.0 MB**（2026-11-14 复核）；
   - `runs/` 下只放行 `README.md`、`summary.json`、`episode_log.json`、`config.json`；
   - `*.pt`、`*.onnx`、`*.npz`、`*.mp4`、`environment/`、`repos/`、`data/` 全部被忽略。
 - 已删除被取代的调试产物：`outputs/videos/model_49999/960x540/cam_fit_test`（v1 公式，相机过远）、`cam_fit_v2`（中间版本）；保留 `cam_fit_final` 作为最终证据。
