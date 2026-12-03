@@ -1,6 +1,6 @@
 # run 20261111-002-replay — 官方预训练 checkpoint 回放（M1）
 
-- 目的：确认"现成策略 + 参考动作"在本机能跑通并产生可看的 G1 动作视频；区分官方预训练结果与本人训练结果。
+- 目的：确认"现成策略 + 参考动作"在本机能跑通并产生可看的 G1 动作视频；区分官方预训练结果与本地训练结果。
 - 运行位置：本地 WSL2，RTX 3060 6GB，MUJOCO_GL=egl 离屏渲染。
 - 代码：repos/mjlab_research v1.6.0；脚本 scripts/replay_policy.py（自写，跳过 play.py 的 viewer 阻塞）。
 - 检查点：**官方预训练** scratch/model_49999.pt，来自 https://storage.googleapis.com/mjlab_beta/model_49999.pt，6,769,287 bytes，sha256 f1bc404f...19（与 gcs.py 记录一致）。

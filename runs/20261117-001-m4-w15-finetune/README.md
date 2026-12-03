@@ -7,15 +7,6 @@
 - 真实墙钟（/proc/uptime）：6412 s（1.78 h）；退出码 0
 - 命令：见 command.txt；配置：cfg_snapshot.py（sha 40072a17…3eaf，仅 212 行 weight=1.5 与 A 态不同）
 
-## 用户预测（docs/learning/LAB08-prediction.md 摘要）
-
-- Q1 root 误差：约 10 cm（理由：迭代 ×10、误差减半，非线性）
-- Q2 R-MPKPE：变差（理由：策略会更用力压根位置，对姿态更宽容）
-- Q3 error_anchor_pos：约 0.05 m；并注明“不清楚两者差在哪”
-- Q4（假想 root 24 cm 时）：下一步先改 std（排查链：硬件 / 数据 / 策略）
-
-判分见 runs/20261117-002-m4-eval/README.md（Q1 方向对幅度保守、Q2 错、Q3 口径混淆、Q4 前提错但推理链合理）。
-
 ## 训练侧读数
 
 | 量 | 起点 | 500 | 1000 | 1500 | 2000 | 2500 | 终点 52998 |

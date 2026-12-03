@@ -116,7 +116,7 @@ bash scripts/lab38_seed.sh report
 
 ## 10. 追溯
 
-- 训练：2026-12-02 15:16 起，3000 iter / 4096 envs / seed 1，墙钟 1:33:57，ckpt sha `41c6858d874e8ad18d47…`；训练脚本 `scripts/lab27_multiclip_train.py --seed 1`（`scripts/lab38_seed.sh train` 调用）。
+- 训练：2026-12-02 起，3000 iter / 4096 envs / seed 1，墙钟 1:33:57，ckpt sha `41c6858d874e8ad18d47…`；训练脚本 `scripts/lab27_multiclip_train.py --seed 1`（`scripts/lab38_seed.sh train` 调用）。
 - 评估：`scripts/lab38_seed.sh eval`，种子 101–110（w040）与 101–105（w000/w100/held-out）。
 - 判分：`scripts/lab38_report.py --run runs/20261202-003-lab38-far-s1 --figure`；协议核验与 (A)/(B)/(C)/(X) 判定见 `lab38_quality.json`。
 - 对照：`runs/20261129-002-lab31-nearfar/eval/far`（seed 0）、`runs/20261130-002-lab33-quality`（QC@20 口径）。

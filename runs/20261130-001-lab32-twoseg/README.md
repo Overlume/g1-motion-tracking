@@ -9,10 +9,9 @@
 
 ## 2. 时间线
 
-- 2026-11-30 12:32 训练启动（`bash scripts/lab32_twoseg.sh train`）→ 15:08 存 `model_52998.pt`，训练墙钟 **9615 s（2 h 40 min）**。
-- 2026-11-30 15:22 评估启动 → 15:39 结束，25 次评估墙钟 **1117 s（18 min 37 s）**。
+- 2026-11-30 训练启动（`bash scripts/lab32_twoseg.sh train`）→ 存 `model_52998.pt`，训练墙钟 **9615 s（2 h 40 min）**。
+- 2026-11-30 评估启动并结束，25 次评估墙钟 **1117 s（18 min 37 s）**。
 - 总 ≈ 3 h 05（讲义估计 1 h 50，训练比估计慢：单 iter 3.35 s，LAB31 约 1.9 s/iter；原因未查，可能是主机负载/散热）。
-- 2026-11-30 16:15 用户把 `lab32_twoseg.md` 与 README 交回。
 
 ## 3. 协议核对
 
@@ -72,7 +71,7 @@
 ## 9. 文件
 
 - `lab32_twoseg.md|json`、`eval/<window>/seed*/{summary.json,metrics.csv}`、`arms/two/…`（ckpt 与 packed 目录；train.log 427 MB 不入库）、`eval.log`。
-- 工具：`scripts/lab32_twoseg.sh`、`scripts/lab32_report.py`；讲义 `docs/learning/LAB32-twoseg.md`、预测 `docs/learning/LAB32-prediction.md`。
+- 工具：`scripts/lab32_twoseg.sh`、`scripts/lab32_report.py`；讲义 `docs/learning/LAB32-twoseg.md`。
 
 ## 10. 下一步
 

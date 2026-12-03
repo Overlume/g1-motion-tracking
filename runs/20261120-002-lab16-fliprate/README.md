@@ -1,6 +1,6 @@
 # LAB16 边界格判定翻转率：−x 60 会翻 4/20，−y 60 只翻 1/20
 
-**日期**：2026-11-20 11:20–12:11 ｜ **墙钟**：2567 s ≈ 42.8 min（80 次新评估，均值 32 s；rep1 复用 LAB15）｜ **策略**：`model_52998`（M4，weight 1.5，sha256 `fc8f975b…ceed9`）｜ **动作**：`data/processed/fight1_s3_000s_20s.npz`
+**日期**：2026-11-20 ｜ **墙钟**：2567 s ≈ 42.8 min（80 次新评估，均值 32 s；rep1 复用 LAB15）｜ **策略**：`model_52998`（M4，weight 1.5，sha256 `fc8f975b…ceed9`）｜ **动作**：`data/processed/fight1_s3_000s_20s.npz`
 **规模**：2 格（`nx_j60` / `ny_j60`）× 种子 101–120 × 3 遍（rep1 = LAB15 的 20 种子结果，rep2/rep3 本次新跑）= 120 次判定
 **命令**：`bash scripts/lab16_fliprate.sh run`（内部复用 `scripts/lab12_recovery.sh run`；统计由 `scripts/lab16_report.py` 写 `fliprate.{md,json}` + `outputs/figures/lab16_flipmatrix.png`）
 

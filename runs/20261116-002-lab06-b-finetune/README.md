@@ -8,7 +8,3 @@
 - 命令（完整）：见 command.txt
 - 墙钟：650 s；退出码：0
 - 产物：train.log、gpu_samples.csv（每 2 s 一次显存/温度/功耗）、gpu_before.txt / mem_before.txt / gpu_after.txt / mem_after.txt、logs/g1_tracking/*/model_*.pt、params.txt、cfg_snapshot.py
-
-## 待填（用户）
-
-- 我预测 B 组相对 A 的变化方向、幅度与理由：

@@ -22,11 +22,11 @@
 | 推的时刻 | 8.0 s 起，持续 0.2 s，torso_link | ✅ |
 | 判定 | 三类 stable / transient / down；退让 = dev ≥0.5 s 且 root ≥30 cm；漂移 = dev <0.5 s 且 root ≥30 cm（D36） | ✅ |
 
-## 2. 时间线（+08:00，2026-11-25）
+## 2. 时间线（2026-11-25）
 
-- run 开始 09:44:28；rep1 结束 10:04:44（20.3 min）、rep2 10:26:14（21.0 min）、rep3 10:47:29（20.8 min）。
+- rep1–rep3 三遍串行（各 20.3 / 21.0 / 20.8 min）。
 - 总计 **63.0 min**（120 次，平均 31.5 s/次），与讲义预算 ≈1 h 10 相符（略快）。
-- 报告与图另跑一次：11:56:50 生成 outputs/figures/lab26_ymid.png。
+- 报告与图另跑一次，生成 outputs/figures/lab26_ymid.png。
 
 ## 3. 结果
 

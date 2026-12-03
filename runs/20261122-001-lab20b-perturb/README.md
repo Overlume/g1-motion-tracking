@@ -21,7 +21,7 @@
 
 ## 3. 规模与耗时
 
-- 2 格 × 20 种子 × 3 遍 = **120 次评估**，**1 h 13 min 31 s**（10:08:46 → 11:22:17，约 36.8 s/次）；
+- 2 格 × 20 种子 × 3 遍 = **120 次评估**，**1 h 13 min 31 s**（约 36.8 s/次）；
   run 目录 13 MB（逐帧 metrics.csv + summary.json + 日志）。
 - 命令：`LAB20B_RUN_DIR=runs/20261122-001-lab20b-perturb bash scripts/lab20b_perturb.sh run`；
   统计：`scripts/lab16_report.py`（翻转率）+ `scripts/lab20b_compare.py`（vs M4）。

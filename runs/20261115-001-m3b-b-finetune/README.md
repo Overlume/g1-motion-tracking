@@ -8,7 +8,3 @@
 - 命令（完整）：见 command.txt
 - 墙钟：728 s；退出码：0
 - 产物：train.log、vram_mib.txt、logs/g1_tracking/*/model_*.pt、params.txt、cfg_snapshot.py
-
-## 待填（用户）
-
-- 我预测 B 组相对 A 的变化方向与理由：

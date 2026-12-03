@@ -39,7 +39,7 @@
 ## 3. 评估（60 次）
 
 - 命令：LAB20_RUN=runs/20261121-003-lab20-dr bash scripts/lab20_eval.sh run
-- 规模：2 策略 × 3 窗口 × 10 种子 = **60 次**；dr 半 30 次 09:23–09:43 ≈ 20 min（约 40 s/次）
+- 规模：2 策略 × 3 窗口 × 10 种子 = **60 次**；dr 半 30 次 ≈ 20 min（约 40 s/次）
 - 产物：eval/lab20_eval.md（表）、eval/lab20_eval.json、eval/lab20_eval.png、eval/<policy>/<window>/seed<N>/summary.json
 
 | 窗口 | M4（默认 DR） | LAB20（DR 加强） | 差 |

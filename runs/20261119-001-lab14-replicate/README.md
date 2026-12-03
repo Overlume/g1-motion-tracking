@@ -1,6 +1,6 @@
 # LAB14 重复实验：同配置重跑 3 遍 → 判定层 30/30 一致
 
-**日期**：2026-11-19 16:48–17:03（约 15 min）｜ **策略**：`model_52998`（M4，weight 1.5，sha256 `fc8f975b…ceed9`）｜ **动作**：`data/processed/fight1_s3_000s_20s.npz`
+**日期**：2026-11-19（约 15 min）｜ **策略**：`model_52998`（M4，weight 1.5，sha256 `fc8f975b…ceed9`）｜ **动作**：`data/processed/fight1_s3_000s_20s.npz`
 **规模**：2 格 × 5 种子 × 3 遍 = 30 次评估；终止关（`--ignore-terminations`）、推后看 3 s；判据与 LAB12 完全相同
 **命令**：`LAB14_TAG=lab14-replicate bash scripts/lab14_replicate.sh run`（每遍写 `<run>/rep<N>/`，顶层 `replication.md/json`）
 
@@ -50,7 +50,3 @@ D23/D24 之后，"−y 60 N·s = 4/5 倒、80 N·s = 5/5 倒"是效应还是重�
 - 单一施加时刻（8.0 s）、单一波形（0.2 s 方波）、单一作用点（torso_link）、固定 ckpt。
 - 逐次原始文件（`<cell>/seed<S>/{metrics.csv,eval.log,summary.json}`）受 `.gitignore:24 runs/*/*` 排除，只在本地；本 README 记录的
   判定与数值取自 `replication.json` 与各 `rep<N>/recovery.json`（均已入库）。
-
-## 5. 用户预测判分
-
-见 `docs/learning/LAB14-prediction.md` 的判分节：**3.0/5**（LAB12 0.5 → LAB13 2.5 → LAB14 3.0）。

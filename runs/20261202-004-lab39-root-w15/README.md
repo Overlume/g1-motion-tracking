@@ -107,7 +107,7 @@ LAB39_RUN=runs/20261202-004-lab39-root-w15 bash scripts/lab39_protocol.sh report
 - `arms/far15/logs/g1_tracking/2026-12-02_18-20-23_lab39-far-w15/`：ckpt 与 params/env.yaml（train.log 不入库）
 - `arms/far15/motion_packed/`：packed 三件（sha 与 far 一致）
 - `eval/far15/w040/seed101..110/`、`eval/far15/w000|w100|heldout/seed101..105/`：逐帧 metrics.csv + summary.json + eval.log
-- `lab39_quality.md|json|png`：判分表、原始数据、双面板图
+- `lab39_quality.md|json|png`：判定表、原始数据、双面板图
 - 训练日志 `train.out` / `train.log`（后者不入库）
 
 ## 9. 下一步
@@ -115,11 +115,11 @@ LAB39_RUN=runs/20261202-004-lab39-root-w15 bash scripts/lab39_protocol.sh report
 1. **1.5 不采纳**：交付基线保持 far 的 0.5 两 seed（seed 0 = 0.999 / 0.491 / 1.68 s；seed 1 = 0.800 / 0.454 / 4.28 s）。
 2. D55 的漂移记录保留（「同 M4」声明继续带 caveat），但「0.49 是因为用了 0.5」被本格否掉。
 3. 奖励侧 / 协议侧不再开第六个权重实验（LAB34 X → LAB35 X → LAB36 C → LAB37 X → LAB39 X，都被同一条腕 z 悬崖吸收）。
-4. 若用户指定继续，唯一未测的是**终止线本身**（放宽 `ee_body_pos` 或只对脚），但那会改交付口径，必须单独预注册。
+4. 若继续开新格，唯一未测的是**终止线本身**（放宽 `ee_body_pos` 或只对脚），但那会改交付口径，必须单独预注册。
 
 ## 10. 追溯
 
-- 提交：本 README 与判分文档同一次 commit（见 `git log`）
+- 提交：本 README 与判定文档同一次 commit（见 `git log`）
 - 发现与判据：D55（协议漂移、LAB39 预注册判据）；结果与决定：D56
 - 前置：LAB31 far（D47）、LAB38 far_s1（D54）、LAB36 的 frame 291（D52）
 - 训练起点：热启动 `scratch/model_49999.pt`（sha f1bc404f）；终点 `model_52998.pt`（sha b5652e9b）

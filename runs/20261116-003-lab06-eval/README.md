@@ -8,7 +8,7 @@ A = 原奖励（weight 0.5 / std 0.3）；B = 只把 `motion_global_root_pos` �
 
 LAB05 同时改了 weight（0.5 -> 1.0）与 std（0.3 -> 0.15），B 组更差（root 误差 43.34 -> 52.72 cm）。`docs/DECISIONS.md` 的 D13 给了一个机制解释——"std 收窄把奖励核的作用域掐死了"——但那是解释，不是证据。本 run 补上缺的那一半对照：只动 weight，std 一动不动。
 
-登记的三个假设（用户在 2026-11-16 选方案 A 时写下）：
+登记的三个假设（2026-11-16 选方案 A 时写下）：
 - **H1 核宽塌缩**：std 才是元凶，只加权重会有 5–15% 以上的收益。
 - **H2 观测缺失**：policy 看不到自己的世界位置，改奖励没用（A/B 差异 < 3%）。
 - **H3 权重过载**：root 略好，但 R-MPKPE / joint_rmse 退化（用姿态换位置）。
@@ -88,16 +88,9 @@ LAB05 同时改了 weight（0.5 -> 1.0）与 std（0.3 -> 0.15），B 组更差�
 
 std=0.15 时核在 d≈0.3 m 外基本归零：LAB05-B 在 0.45 m 处的梯度只有 A 的 1/100，权重加倍完全补不回来。所以它不是"更严格"，而是**在真正需要拉回的区间里没有信号**。反观 std 保持 0.3、权重 x3，整个 0.2–0.5 m 区间的梯度都跟着放大，效果立刻出现。
 
-## 6. 预测判分（`docs/learning/LAB06-prediction.md`）
+## 6. 可复现性：分布与结论，不是位级轨迹
 
-| 题 | 你的预测 | 实测 | 判 |
-| --- | --- | --- | --- |
-| Q1 root 变化与幅度 | 变好，5–15% | 变好，**-38.1%** | 方向对，幅度低估 2.5–7 倍 |
-| Q2 代价先暴露在哪 | joint_rmse 变大 | joint_rmse +0.5%（无变化）；真正变化的是 tilt +14%、滑移 +25% | 错（"有代价"的直觉对，但不在 joint_rmse） |
-| Q3 A 重跑误差 / 可复现性 | 约 30 cm，"完美复现" | 41.52 vs 43.34（-4.2%），分布重叠 | 可复现性判断对；数字错 |
-| Q4 训练侧 error_anchor_pos | 变小 | 0.392 -> 0.2084（-47%） | 对 |
-
-Q3 值得补一句：**同 config 同 seed 能复现的是分布与结论，不是位级轨迹**（D9 已记：S3 是混沌系统）。"完美复现"若指位级，那是不成立的。
+**同 config 同 seed 能复现的是分布与结论，不是位级轨迹**（D9 已记：S3 是混沌系统）：LAB05-A 与 LAB06-A 的 root 误差 43.34 vs 41.52（-4.2%），分布重叠。若把"完美复现"理解为位级轨迹，那是不成立的。
 
 ## 7. 局限（写报告时必须带上）
 
@@ -113,11 +106,11 @@ Q3 值得补一句：**同 config 同 seed 能复现的是分布与结论，不�
 不是训练异常，是本机 WSL2 的实时钟在跳（记为 D14）：
 
 - `environment/.venv/lib/python3.13/site-packages/rsl_rl/runners/on_policy_runner.py` 第 81 行取 `start = time.time()`，第 101–103 行算 collect、第 111–112 行算 learn，全程用**墙上时钟**差分。时钟被往回拨，差值就是负的。
-- 本机实测（2026-11-16 17:01 空闲状态下）：monotonic 窗口 15.07 s 里 `time.time()` 只走了 13.55 s，期间 6 次跳变，幅度 **+7.43 / -7.94 s**，周期约 5.5 s；`journalctl` 里 systemd-resolved 一直在打印 "Clock change detected. Flushing caches."（没在训练时也在打印）。
+- 本机实测（2026-11-16 空闲状态下）：monotonic 窗口 15.07 s 里 `time.time()` 只走了 13.55 s，期间 6 次跳变，幅度 **+7.43 / -7.94 s**，周期约 5.5 s；`journalctl` 里 systemd-resolved 一直在打印 "Clock change detected. Flushing caches."（没在训练时也在打印）。
 - `/proc/uptime` 与 perf_counter 同步（10 s 窗口内都是 10.03 s），说明单调时钟没问题，只有 CLOCK_REALTIME 在跳。
 - 影响面：Iteration time / Time elapsed / ETA / 脚本用 `date` 记的墙钟都偏小约 10%（所以这 638/650 s 实际约 710 s）；**训练数学、ckpt、评估指标不受影响**。
 - 处置：报告脚本已剔除非正值并在表里列出负值样本数；今后计时以 `perf_counter` / `/proc/uptime` 为准；跨会话只比相对值。
-- 修复建议（需要你的 sudo 密码，我执行不了）：`sudo hwclock -s` 立即对齐，再 `sudo timedatectl set-ntp false` 关掉 guest NTP（WSL2 官方建议时间由 Windows 主机管）。
+- 修复建议（需 sudo 权限）：`sudo hwclock -s` 立即对齐，再 `sudo timedatectl set-ntp false` 关掉 guest NTP（WSL2 官方建议时间由 Windows 主机管）。
 
 ## 9. 下一步
 

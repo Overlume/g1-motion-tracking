@@ -2,7 +2,7 @@
 
 **日期**：2026-11-19 ｜ **策略**：`model_52998`（M4，weight 1.5，sha256 `fc8f975b…ceed9`）｜ **动作**：`data/processed/fight1_s3_000s_20s.npz`
 **规模**：4 格 × 5 种子 = 20 次；终止关、推后看 3 s；判据与 LAB12/LAB13 完全相同
-**命令**：`LAB12_CELLS="nx_j80 nx_j90 ny_j80 ny_j90" LAB12_TAG="lab13b-true-mid" bash scripts/lab12_recovery.sh run`（用户执行）
+**命令**：`LAB12_CELLS="nx_j80 nx_j90 ny_j80 ny_j90" LAB12_TAG="lab13b-true-mid" bash scripts/lab12_recovery.sh run`（执行方运行）
 
 > run 目录号 `001` 与 `20261119-001-lab12-recovery` 重号：`new_run_dir` 按日期 + tag 各自编号，tag 不同就可能同号，两者目录不冲突。
 
@@ -45,7 +45,7 @@ LAB13 名义上补"400/450 N·s"，实际格名 `j40/j45` 经 `force_of()`（`F 
 
 ## 3.5 为什么这次一个 transient 都没有
 
-判分口径没变：同一脚本、同一阈值，`recovery.md` 的汇总表仍列 stable / transient / down 三列。20 次全部 `fall_detected = 是`
+判定口径没变：同一脚本、同一阈值，`recovery.md` 的汇总表仍列 stable / transient / down 三列。20 次全部 `fall_detected = 是`
 （骨盆 <0.15 m 连续 5 步），eval 在倒下处 break，所以都记 down：
 
 - 数据结束 9.02–12.30 s（20 s 片段没跑完），末尾 root 误差 204–434 cm；
@@ -54,12 +54,13 @@ LAB13 名义上补"400/450 N·s"，实际格名 `j40/j45` 经 `force_of()`（`F 
 transient 需要"崩过、但没触发 fall 判据、末尾回到参考"；在 400/450 N（Δv 2.4–2.7 m/s）下没有种子满足。
 上一轮 40/45 N·s（200/225 N、Δv 1.2–1.35 m/s）才是"崩了又恢复"的区间（17/20 transient）。
 
-另外修了判分脚本的标题：以前写死 `# LAB12 恢复实验判分`，两份 recovery.md 看起来一样；现在写 `# 恢复实验判分：<run 目录>`。
+另外修了判定脚本的标题：以前写死 `# LAB12 恢复实验判定`，两份 recovery.md 看起来一样；现在写 `# 恢复实验判定：<run 目录>`。
 
-## 4. 预测与判分
+## 4. 判读要点
 
-用户的预测沿用原讲义 Q1–Q5（见 `docs/learning/LAB13-prediction.md`）；按 80/90 N·s 重判 **2.5/5**（旧判 1.5/5 作废）。
-要点：Q2（−y 5/5）对；Q1 方向对、量级估低；Q3/Q4 败在"两档都饱和"；Q5 方向成立但"阈值"表述需改成"倒地率更高"。
+- −y 80/90 N·s 两档都是 5/5 倒；−x 同量级（同样是 5/5），方向一致。
+- 两档都已饱和，无法据 80/90 区分 p(down) 是 0.6 还是 1.0。
+- "阈值"表述应改成"倒地率更高"：100% 区边界夹在 60–80 N·s（300–400 N）之间，不是确定阈值。
 
 ## 5. 局限
 
@@ -72,11 +73,11 @@ transient 需要"崩过、但没触发 fall 判据、末尾回到参考"；在 4
 
 | 文件 | 内容 |
 | --- | --- |
-| `recovery.md` / `recovery.json` | 判分（4 格 × 5 种子，含逐次表） |
+| `recovery.md` / `recovery.json` | 判定（4 格 × 5 种子，含逐次表） |
 | `<cell>/seedNNN/{metrics.csv,summary.json,eval.log}` | 逐帧数据与评估日志 |
 | `params.txt` / `wallclock_s.txt` / `env_versions.txt` | 参数、墙钟、环境快照 |
 
-## 6. 2026-11-20 补跑：原始逐次数据已补齐（用户执行）
+## 6. 2026-11-20 补跑：原始逐次数据已补齐
 
 **命令**：`LAB12_CELLS="nx_j80 nx_j90 ny_j80 ny_j90" LAB12_RUN_DIR=runs/20261119-001-lab13b-true-mid LAB12_TAG=lab13b-true-mid bash scripts/lab12_recovery.sh run`
 

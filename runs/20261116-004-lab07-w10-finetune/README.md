@@ -8,7 +8,3 @@
 - 命令（完整）：见 command.txt
 - 墙钟：629 s（实时钟口径，见 D14）；退出码：0
 - 产物：train.log、gpu_samples.csv（每 2 s 一次显存/温度/功耗）、gpu_/mem_ before/after、cfg_snapshot.py、params.txt
-
-## 待填（用户）
-
-- 我对这一档 root 误差的预测与理由（相对上一档）：

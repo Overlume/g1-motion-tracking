@@ -24,8 +24,8 @@ LAB20 把三档 startup DR 同时加强后得到两个结果：held-out 完成�
 
 ## 3. 执行与成本
 
-- 首个训练目录创建 2026-11-23 08:53:21，报告生成 17:01:38 → **总墙钟 8 h 08 min**（含分批运行的空档）。
-- 三段训练：fric 08:53:21→10:34:25（1 h 41 min）、com 10:34:45→12:15:20（1 h 40 min）、bias 14:35:03→16:16:33（1 h 41 min）≈ **5 h 02 min**。
+- 首个训练目录创建 2026-11-23，报告同日生成 → **总墙钟 8 h 08 min**（含分批运行的空档）。
+- 三段训练：fric（1 h 41 min）、com（1 h 40 min）、bias（1 h 41 min）≈ **5 h 02 min**。
 - 评估：单次 27–45 s（均值约 35 s），nx 3 遍 × 20 种子 + ny 1 遍 × 20 种子 + held-out 10 种子，三臂共 230 次 ≈ 2 h 15 min。
 - 磁盘：run 目录 1.9 GB（`train.log` 与 ckpt 未入库，.gitignore 已排除）。
 
@@ -74,7 +74,7 @@ LAB20 把三档 startup DR 同时加强后得到两个结果：held-out 完成�
 
 ## 8. 事故与偏差
 
-- 无评估事故。用户是分批跑的（每臂单独一次 `run`），根目录 `params.txt` 只记录最后一次的 `arms: bias`；每臂 `perturb/rep1/params.txt` 是权威记录（含各自 ckpt sha 与 cells/seeds）。
+- 无评估事故。三臂是分批跑的（每臂单独一次 `run`），根目录 `params.txt` 只记录最后一次的 `arms: bias`；每臂 `perturb/rep1/params.txt` 是权威记录（含各自 ckpt sha 与 cells/seeds）。
 - `scripts/lab23_report.py` 在冒烟时修过两处：缺失格导致柱状图 `None` 崩溃、基线 held-out 显示 `n=0`；正式数据未受影响。
 
 ## 9. 文件清单

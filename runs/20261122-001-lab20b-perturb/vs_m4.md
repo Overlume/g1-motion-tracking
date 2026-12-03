@@ -2,7 +2,7 @@
 
 - LAB20b：runs/20261122-001-lab20b-perturb（ckpt sha e3747012f3c7d35f9b1de4720a8420b6c1fb7f53c3c8e00c3ed2afcd2625b287）
 - 基线：runs/20261120-001-lab15-boundary20（M4，LAB15 第 1 遍，种子 101-120）
-- 判分：与 LAB15/LAB16 相同（scripts/lab12_recovery_report.py；stable / transient / down）
+- 判定：与 LAB15/LAB16 相同（scripts/lab12_recovery_report.py；stable / transient / down）
 
 ## 每格倒地数（分母 = 该遍与基线的共同种子数）
 
@@ -28,7 +28,7 @@
 - rep3：20/40
 - 逐遍极差：1
 
-## 怎么读（不替你下结论）
+## 读法
 
 - 若某向 k 明显低于 M4 且 Fisher p 小（<0.05），说明加强 DR 在这一向确实更抗推；
 - 若 k 落在 M4 的三遍区间内，就写「没有可分辨差异」，不要说「略有改善」；
