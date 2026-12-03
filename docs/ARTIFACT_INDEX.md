@@ -2,11 +2,11 @@
 
 | 路径 | 内容 | 来源/版本 | 大小 | 备注 |
 |---|---|---|---|---|
-| `repos/mjlab_research/` | mjlab v1.6.0 源码 | github.com/mujocolab/mjlab | ~95MB | 只读，不改其约定 |
+| `repos/mjlab_research/` | mjlab v1.6.0 源码 | github.com/mujocolab/mjlab | ~95MB |          |
 | `repos/supermimic/` | SuperMimic 源码 | HybridRobotics/supermimic @abc124c1 | ~1.3MB | 无数据/检查点/配置 |
-| `scratch/supermimic.pdf` | 论文 PDF | arXiv 2610.28480v2 | 3.5MB | 未提取正文 |
+| `scratch/supermimic.pdf` | 论文 PDF | arXiv 2610.28480v2 | 3.5MB |       |
 | `scratch/demo_motion.npz` | mjlab demo 动作（旧格式） | GCS mjlab_beta | 11.8MB | fps=50，6574 帧，29 关节，30 body |
-| `environment/.venv/` | 项目内 Python 3.13 环境 | uv | 待测 | 见 `scripts/setup_env.sh` |
+| `environment/.venv/` | 项目内 Python 3.13 环境 | uv |    |          |
 
 ## 运行记录
 
@@ -446,7 +446,7 @@
 - docs/PLAN.md — 新增「交付收尾」项。
 - docs/DECISIONS.md — D54（LAB38 结果时写入，交付按两 seed 报）。
 
-## 2026-12-02（LAB39 工具与讲义）
+## 2026-12-02（LAB39 工具）
 
 - scripts/lab27_multiclip_train.py — 新增 `--root-weight`（默认 None；参数 :92-93、覆盖 :155-157 的 `motion_global_root_pos.weight`）
 - scripts/lab39_protocol.sh — far15 协议回归 build/train/eval/report/status
