@@ -453,3 +453,14 @@
 - docs/PLAN.md — 历史未勾条目逐条标注（M2 校验项、M4/M5/M6 验收、M3 训练清单 5 条、取景复验）；末尾新增「结项（v1.0）」。
 - docs/DECISIONS.md — D57：v1.0 结项、冻结清单、已关闭方向、未来工作三项。
 - docs/STATE.md — 头部「当前阶段」加结项；末尾新增「项目结项（v1.0）」小节。
+
+## 2026-12-03（运动片段 media/）
+
+- media/01-official-dance1.gif — 官方预训练 model_49999（sha f1bc404f…），dance1 0–20 s，8 s / 560 px
+- media/02-m4-fight1.gif — M4 model_52998（sha fc8f975b…），fight1 S3 0–20 s，8 s
+- media/03-far-w040.gif — LAB31 far（sha d5a468dd…），dance1 40–60 s，8 s
+- media/04-push300-recover.gif — M4，torso_link −x 300 N × 0.2 s（8.0 s 起），终止关，4.6 s
+- media/05-push600-fall.gif — M4，torso_link +y 600 N × 0.2 s（8.0 s 起），终止关，2.4 s
+- media/README.md — 阶段表、检查点 sha、相机/转码参数、复现命令、读法
+- scripts/replay_policy.py — 渲染入口（--perturb-body / --perturb-force / --ignore-terminations / --camera）
+- outputs/videos/… — 原始 960×540 mp4（gitignored；按 media/README.md 的命令可重渲染）

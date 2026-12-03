@@ -61,6 +61,21 @@
 
 ![根位置奖励权重扫描：误差下降但姿态先好后坏](outputs/figures/weight_sweep_lab07.png)
 
+## 运动片段（media/）
+
+5 个回放 GIF，按阶段排列：官方预训练 → M4 单段特化 → LAB31 far 的未训练探针窗 → 受控推力的「踉跄未倒」与「倒地」。渲染参数、检查点 sha 与复现命令见 [media/README.md](media/README.md)。
+
+| | | |
+| --- | --- | --- |
+| ![官方预训练：dance1 0–20 s](media/01-official-dance1.gif) | ![M4：fight1 0–20 s](media/02-m4-fight1.gif) | ![far：dance1 40–60 s](media/03-far-w040.gif) |
+| 官方预训练（dance1 0–20 s），完成度 1.000 | M4 单段（fight1 0–20 s，训练段），root 3.90 cm | LAB31 far（dance1 40–60 s，未训练窗），完成度 0.999 / QC@20 0.491 |
+
+| | |
+| --- | --- |
+| ![−x 300 N：踉跄未倒](media/04-push300-recover.gif) | ![+y 600 N：倒地](media/05-push600-fall.gif) |
+| M4，torso_link 上 −x 300 N × 0.2 s（8.0 s 起，终止关）：下蹲缓冲，未倒地 | M4，+y 600 N × 0.2 s（8.0 s 起，终止关）：约 8.5 s 被推倒 |
+
+
 ## 现在从哪里看
 
 1. `docs/STATE.md` — 当前阶段、已验证事实、下一步最小动作。
@@ -81,6 +96,7 @@ configs/      实验配置快照
 data/         raw / processed / manifests（大文件不入 Git）
 runs/         每次实验一个目录，含命令、配置、指标、视频
 outputs/      videos / figures / reports
+media/        运动片段（GIF，README 内嵌）
 environment/  项目内隔离的 Python 环境与缓存
 docs/         状态、计划、决策、来源、学习记录、交接
 scratch/      临时探查（pdf、下载样本、实验性脚本）
